@@ -54,3 +54,41 @@ body {
   border-width: 1px;
   border-radius: 0.75rem;
 } */
+@keyframes flicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    opacity: 1;
+    text-shadow:
+      0 0 2px #fff,
+      0 0 4px #fff,
+      0 0 6px #0ff,
+      0 0 8px #0ff,
+      0 0 10px #0ff;
+  }
+  20%, 22%, 24%, 55% {
+    opacity: 0.3;
+    text-shadow: none;
+  }
+}
+
+.flicker-glow {
+  animation: flicker 2s infinite;
+}
+/* @keyframes flicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    opacity: 1;
+    text-shadow:
+      0 0 2px #fff,
+      0 0 4px #fff,
+      0 0 6px #d946ef,
+      0 0 8px #d946ef,
+      0 0 10px #a855f7;
+  }
+  20%, 22%, 24%, 55% {
+    opacity: 0.3;
+    text-shadow: none;
+  }
+}
+
+.flicker-glow {
+  animation: flicker 2s infinite;
+} */
