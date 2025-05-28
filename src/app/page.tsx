@@ -1,103 +1,145 @@
-import Image from "next/image";
+// 'use client';
 
-export default function Home() {
+// import { useRouter } from 'next/navigation';
+
+// export default function HomePage() {
+//   const router = useRouter();
+
+//   return (
+//     <main className="relative h-screen w-full text-white">
+//       {/* 🔲 Background Image */}
+//       <div
+//         className="absolute inset-0"
+//         style={{
+//           backgroundImage: "url('/landing.png')",
+//           backgroundSize: 'cover',
+//           backgroundPosition: 'center',
+//           backgroundRepeat: 'no-repeat',
+//         }}
+//       />
+
+//       {/* 🔲 Overlay for readability */}
+//       <div className="absolute inset-0 bg-black/60" />
+
+//       {/* 🔲 Page content */}
+//       <div className="relative z-10 flex flex-col items-center justify-start h-full text-white pt-32 space-y-8 px-4">
+//         <h1 className="text-5xl font-extrabold drop-shadow-lg text-center">
+//           Welcome to Second Brain
+//         </h1>
+//         <p className="max-w-xl text-center text-gray-200 text-lg drop-shadow-md">
+//           Your AI-powered memory assistant. Save, search, and talk to your knowledge.
+//         </p>
+
+//         {/* Getting Started button */}
+//         <button
+//           onClick={() => router.push('/auth')}
+//           className="bg-white text-black font-semibold px-8 py-3 rounded-lg shadow-lg hover:bg-gray-200 transition w-full max-w-xs"
+//         >
+//           Getting Started
+//         </button>
+
+//         {/* Login and Signup buttons */}
+//         <div className="flex gap-6 w-full max-w-xs justify-center">
+//           <button
+//             onClick={() => router.push('/auth?mode=login')}
+//             className="bg-blue-600 px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition flex-1 font-semibold"
+//           >
+//             Login
+//           </button>
+//           <button
+//             onClick={() => router.push('/auth?mode=signup')}
+//             className="bg-green-600 px-6 py-3 rounded-lg shadow-md hover:bg-green-700 transition flex-1 font-semibold"
+//           >
+//             Signup
+//           </button>
+//         </div>
+//       </div>
+//     </main>
+//   );
+// }
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+const MESSAGES = [
+  'Your AI-powered memory assistant.',
+  'Save your ideas and thoughts.',
+  'Search your second brain.',
+  'Talk to your knowledge.',
+];
+
+export default function HomePage() {
+  const router = useRouter();
+
+  const [currentMessage, setCurrentMessage] = useState('');
+  const [messageIndex, setMessageIndex] = useState(0);
+  const [charIndex, setCharIndex] = useState(0);
+
+  useEffect(() => {
+    const currentText = MESSAGES[messageIndex];
+    if (charIndex < currentText.length) {
+      const timeout = setTimeout(() => {
+        setCurrentMessage((prev) => prev + currentText.charAt(charIndex));
+        setCharIndex((prev) => prev + 1);
+      }, 60);
+      return () => clearTimeout(timeout);
+    } else {
+      const next = setTimeout(() => {
+        setCurrentMessage('');
+        setCharIndex(0);
+        setMessageIndex((prev) => (prev + 1) % MESSAGES.length);
+      }, 2000);
+      return () => clearTimeout(next);
+    }
+  }, [charIndex, messageIndex]);
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <main className="relative h-screen w-full text-white overflow-hidden">
+      {/* Background Image */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: "url('/landing.png')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      />
+      {/* Overlay */}
+      <div className="absolute inset-0 bg-black/60" />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      {/* Page content */}
+      <div className="relative z-10 flex flex-col items-center justify-end h-full pb-24 px-4 space-y-6 text-center">
+        <h1 className="text-5xl sm:text-6xl font-extrabold text-white drop-shadow-lg">
+          Welcome to <span className="text-indigo-400">Second Brain</span>
+        </h1>
+
+        <p className="text-lg text-gray-300 h-6 drop-shadow-md transition-all duration-500">
+          {currentMessage}
+        </p>
+
+        <button
+          className="mt-6 bg-white/60 text-black/100 font-semibold px-8 py-3 rounded-lg shadow-lg hover:bg-gray-200 transition w-full max-w-xs"
+        >
+          Access Your Memory
+        </button>
+
+        <div className="flex gap-4 mt-4 w-full max-w-xs justify-center">
+          <button
+            onClick={() => router.push('/auth?mode=login')}
+            className="bg-transparent border border-white px-6 py-3 rounded-lg shadow-md hover:bg-white/10 transition flex-1 font-semibold"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Login
+          </button>
+          <button
+            onClick={() => router.push('/auth?mode=signup')}
+            className="bg-transparent border border-white px-6 py-3 rounded-lg shadow-md hover:bg-white/10 transition flex-1 font-semibold"
           >
-            Read our docs
-          </a>
+            Signup
+          </button>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </div>
+    </main>
   );
 }
