@@ -73,7 +73,7 @@ export default function HomePage() {
           </>
         ) : (
           <div className="max-w-2xl mx-auto space-y-6">
-            <h2 className="text-3xl sm:text-4xl font-bold">What Can Second Brain Do?</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold">What Can BrainOS Do?</h2>
             <ul className="text-gray-300 text-lg list-disc text-left space-y-2 pl-6">
               <li>Store and organize your memories (text, links, notes).</li>
               <li>AI-powered search to find anything instantly.</li>
