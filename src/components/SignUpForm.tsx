@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 
 interface SignUpFormProps {
   formData: {
@@ -10,7 +11,6 @@ interface SignUpFormProps {
     confirmPassword: string;
   };
   handleInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleSubmit: (e: React.FormEvent) => void;
   buttonClasses: string;
   buttonForGFT: string;
 }
@@ -18,12 +18,18 @@ interface SignUpFormProps {
 const SignUpForm: React.FC<SignUpFormProps> = ({
   formData,
   handleInputChange,
-  handleSubmit,
   buttonClasses,
   buttonForGFT,
 }) => {
+  const router = useRouter();
+
+  const handleDashboardRedirect = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push('/dashboard');
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleDashboardRedirect} className="space-y-6">
       <div className="relative">
         <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
           <svg className="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">

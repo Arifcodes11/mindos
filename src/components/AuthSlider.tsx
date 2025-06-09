@@ -123,7 +123,7 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
               <SignInForm
                 formData={formData}
                 handleInputChange={handleInputChange}
-                handleSubmit={handleSubmit}
+                //handleSubmit={handleSubmit}
                 buttonClasses={buttonClasses}
                 buttonForGFT={buttonForGFT}
               />
@@ -131,7 +131,7 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
               <SignUpForm
                 formData={formData}
                 handleInputChange={handleInputChange}
-                handleSubmit={handleSubmit}
+                //handleSubmit={handleSubmit}
                 buttonClasses={buttonClasses}
                 buttonForGFT={buttonForGFT}
               />

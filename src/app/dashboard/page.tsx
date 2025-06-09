@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import Sidebar, { Chat } from '@/components/Sidebar';
 import ChatArea, { Message } from '@/components/ChatArea';
 import ChatInput from '@/components/ChatInput';
@@ -7,7 +7,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 const DASHBOARD_STORAGE_KEY = 'chatgpt_dashboard_chats';
 
-const getInitialChats = (): Chat[] => {
+const getInitialChats = (): ChatWithMessages[] => {
   if (typeof window !== 'undefined') {
     const data = localStorage.getItem(DASHBOARD_STORAGE_KEY);
     if (data) return JSON.parse(data);
@@ -137,7 +137,7 @@ const Dashboard: React.FC = () => {
       {/* Chat area always expands to fill available space */}
       <div className="relative flex flex-col flex-1 h-full transition-all duration-300">
         <ChatArea messages={selectedChat?.messages || []} isTyping={isTyping} />
-        <ChatInput onSend={sendMessage} isTyping={isTyping} onSettings={() => setShowSettings(true)} />
+        <ChatInput onSend={sendMessage} isTyping={isTyping} />
       </div>
       {/* Settings Modal (dummy) */}
       {showSettings && (
