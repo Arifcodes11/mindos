@@ -27,11 +27,6 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Form submitted:', formData);
-  };
-
   const buttonClasses = "w-full text-white" +
     " bg-[#797987] hover:bg-[#5e5e6e] focus:ring-4 focus:outline-none focus:ring-[#797987]/50" +
     " font-medium rounded-lg text-sm px-5 py-3 text-center transition-all duration-200 transform hover:scale-[1.02] hover:shadow-md";
@@ -123,7 +118,6 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
               <SignInForm
                 formData={formData}
                 handleInputChange={handleInputChange}
-                //handleSubmit={handleSubmit}
                 buttonClasses={buttonClasses}
                 buttonForGFT={buttonForGFT}
               />
@@ -131,7 +125,6 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
               <SignUpForm
                 formData={formData}
                 handleInputChange={handleInputChange}
-                //handleSubmit={handleSubmit}
                 buttonClasses={buttonClasses}
                 buttonForGFT={buttonForGFT}
               />
