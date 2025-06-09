@@ -1,157 +1,156 @@
-'use client';
+"use client";
+import React, { useEffect, useState, useRef } from 'react';
+import Sidebar, { Chat } from '@/components/Sidebar';
+import ChatArea, { Message } from '@/components/ChatArea';
+import ChatInput from '@/components/ChatInput';
+import { v4 as uuidv4 } from 'uuid';
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, useEffect } from 'react';
-import { v4 as uuid } from 'uuid';
+const DASHBOARD_STORAGE_KEY = 'chatgpt_dashboard_chats';
 
-type Memory = {
-  id: string;
-  title?: string;
-  content: string;
-  tags: string[];
-  createdAt: string;
+const getInitialChats = (): Chat[] => {
+  if (typeof window !== 'undefined') {
+    const data = localStorage.getItem(DASHBOARD_STORAGE_KEY);
+    if (data) return JSON.parse(data);
+  }
+  return [
+    { id: uuidv4(), title: 'New Chat', messages: [
+      { id: uuidv4(), role: 'assistant', content: 'Hello! How can I help you today?' }
+    ] }
+  ];
 };
 
-// 🧠 Local mock memory store
-let memoryStore: Memory[] = [];
+type ChatWithMessages = Chat & { messages: Message[] };
 
-export default function DashboardPage() {
-  const queryClient = useQueryClient();
+const Dashboard: React.FC = () => {
+  const [chats, setChats] = useState<ChatWithMessages[]>(getInitialChats());
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(chats[0]?.id || null);
+  const [isTyping, setIsTyping] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  // 🌓 Theme State
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-
-  // 🌙 Apply theme to body class
+  // Persist chats
   useEffect(() => {
-    document.body.classList.remove('light', 'dark');
-    document.body.classList.add(theme);
-  }, [theme]);
+    localStorage.setItem(DASHBOARD_STORAGE_KEY, JSON.stringify(chats));
+  }, [chats]);
 
-  // 🔍 Fetch memories
-  const { data, isLoading } = useQuery<Memory[]>({
-    queryKey: ['memories'],
-    queryFn: async () => {
-      await new Promise((res) => setTimeout(res, 200));
-      return [...memoryStore];
-    },
-  });
-
-  // ➕ Add memory mutation
-  const addMemory = useMutation({
-    mutationFn: async (newMemory: Omit<Memory, 'id' | 'createdAt'>) => {
-      await new Promise((res) => setTimeout(res, 200));
-      const memory: Memory = {
-        ...newMemory,
-        id: uuid(),
-        createdAt: new Date().toISOString(),
-      };
-      memoryStore = [memory, ...memoryStore];
-      return memory;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['memories'] });
-    },
-  });
-
-  // 🧾 Form state
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [tags, setTags] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!content.trim()) return;
-
-    addMemory.mutate({
-      title,
-      content,
-      tags: tags.split(',').map((tag) => tag.trim()).filter(Boolean),
-    });
-
-    setTitle('');
-    setContent('');
-    setTags('');
+  // Select chat
+  const selectChat = (id: string) => {
+    setSelectedChatId(id);
+    setSidebarOpen(false);
   };
 
+  // New chat
+  const newChat = (title?: string) => {
+    const newId = uuidv4();
+    const newChat: ChatWithMessages = {
+      id: newId,
+      title: title || 'New Chat',
+      messages: [
+        { id: uuidv4(), role: 'assistant', content: 'Hello! How can I help you today?' }
+      ]
+    };
+    setChats([newChat, ...chats]);
+    setSelectedChatId(newId);
+    setSidebarOpen(false);
+  };
+
+  // Delete chat
+  const deleteChat = (id: string) => {
+    const filtered = chats.filter(c => c.id !== id);
+    setChats(filtered);
+    if (selectedChatId === id && filtered.length > 0) setSelectedChatId(filtered[0].id);
+    else if (filtered.length === 0) newChat();
+  };
+
+  // Rename chat
+  const renameChat = (id: string, newTitle: string) => {
+    setChats(chats.map(c => c.id === id ? { ...c, title: newTitle } : c));
+  };
+
+  // Send message
+  const sendMessage = (message: string) => {
+    if (!selectedChatId) return;
+    setChats(chats => chats.map(chat =>
+      chat.id === selectedChatId
+        ? { ...chat, messages: [...chat.messages, { id: uuidv4(), role: 'user', content: message }] }
+        : chat
+    ));
+    setIsTyping(true);
+    setTimeout(() => {
+      setChats(chats => chats.map(chat =>
+        chat.id === selectedChatId
+          ? { ...chat, messages: [...chat.messages, { id: uuidv4(), role: 'assistant', content: 'This is a mock response. (Add your AI logic here!)' }] }
+          : chat
+      ));
+      setIsTyping(false);
+    }, 1200);
+  };
+
+  const selectedChat = chats.find(c => c.id === selectedChatId);
+
   return (
-    <main className="max-w-3xl mx-auto p-6 space-y-6">
-      {/* 🌗 Theme Toggle */}
-      <div className="flex justify-end">
-        <button
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="text-sm border px-3 py-1 rounded hover:bg-gray-200 dark:hover:bg-gray-800"
-        >
-          Switch to {theme === 'dark' ? 'Light' : 'Dark'} Theme
-        </button>
-      </div>
-
-      <h1 className="text-3xl font-bold dark:text-white">🧠 My Memories</h1>
-
-      {/* ➕ Memory Form */}
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-3 bg-white dark:bg-gray-900 dark:text-white shadow p-4 rounded-xl border"
-      >
-        <input
-          type="text"
-          placeholder="Title (optional)"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="w-full p-2 border rounded dark:bg-gray-800 dark:text-white"
-        />
-        <textarea
-          placeholder="Write your memory..."
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          className="w-full p-2 border rounded dark:bg-gray-800 dark:text-white"
-          rows={4}
-        />
-        <input
-          type="text"
-          placeholder="Tags (comma separated)"
-          value={tags}
-          onChange={(e) => setTags(e.target.value)}
-          className="w-full p-2 border rounded dark:bg-gray-800 dark:text-white"
-        />
-        <button
-          type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-        >
-          Add Memory
-        </button>
-      </form>
-
-      {/* 📋 Memory List */}
-      {isLoading ? (
-        <p className="text-gray-500 dark:text-gray-300">Loading...</p>
-      ) : data?.length === 0 ? (
-        <p className="text-gray-500 dark:text-gray-300">No memories yet. Add one above!</p>
-      ) : (
-        <div className="space-y-4">
-          {(data ?? []).map((memory) => (
-            <div
-              key={memory.id}
-              className="bg-white dark:bg-gray-900 dark:text-white p-4 shadow rounded-xl border"
+    <div className="flex h-screen w-screen bg-gray-900 text-white">
+      {/* Desktop Sidebar: expanded or collapsed */}
+      <div className={`hidden md:flex h-full transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-14'} relative z-10`}> 
+        {sidebarOpen ? (
+          <Sidebar
+            chats={chats}
+            selectedChatId={selectedChatId}
+            onNewChat={newChat}
+            onSelectChat={selectChat}
+            onDeleteChat={deleteChat}
+            onRenameChat={renameChat}
+            onToggleSidebar={() => setSidebarOpen(false)}
+            sidebarOpen={sidebarOpen}
+          />
+        ) : (
+          <div className="flex flex-col items-center justify-between h-full w-14 bg-gray-900 border-r border-gray-800">
+            <button
+              className="mt-4 p-2 rounded bg-gray-800 text-white hover:bg-gray-700"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Expand sidebar"
             >
-              <h3 className="font-semibold text-lg mb-1">{memory.title || 'Untitled'}</h3>
-              <p>{memory.content}</p>
-              <div className="text-sm text-gray-400 mt-2">
-                {new Date(memory.createdAt).toLocaleString()}
-              </div>
-              <div className="flex gap-2 mt-2 flex-wrap">
-                {memory.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="bg-blue-100 text-blue-700 px-2 py-0.5 text-xs rounded-full dark:bg-blue-800 dark:text-white"
-                  >
-                    #{tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7 7l10 5-10 5V7z" />
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
+      {/* Mobile Sidebar (overlays) */}
+      <div className={`fixed inset-0 z-30 md:hidden transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <Sidebar
+          chats={chats}
+          selectedChatId={selectedChatId}
+          onNewChat={newChat}
+          onSelectChat={selectChat}
+          onDeleteChat={deleteChat}
+          onRenameChat={renameChat}
+          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          sidebarOpen={sidebarOpen}
+        />
+        {/* Overlay for mobile */}
+        {sidebarOpen && (
+          <div className="fixed inset-0 bg-black bg-opacity-40 z-40" onClick={() => setSidebarOpen(false)} />
+        )}
+      </div>
+      {/* Chat area always expands to fill available space */}
+      <div className="relative flex flex-col flex-1 h-full transition-all duration-300">
+        <ChatArea messages={selectedChat?.messages || []} isTyping={isTyping} />
+        <ChatInput onSend={sendMessage} isTyping={isTyping} onSettings={() => setShowSettings(true)} />
+      </div>
+      {/* Settings Modal (dummy) */}
+      {showSettings && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
+            <h2 className="text-xl font-bold mb-4">Settings</h2>
+            <p>Theme toggle and other settings coming soon!</p>
+            <button className="mt-6 px-4 py-2 bg-blue-600 rounded text-white" onClick={() => setShowSettings(false)}>Close</button>
+          </div>
         </div>
       )}
-    </main>
+    </div>
   );
-}
+};
+
+export default Dashboard; 
