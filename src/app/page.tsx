@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import AuthSlider from "@/components/AuthSlider";
+import { AnimatePresence } from "framer-motion";
 
 const MESSAGES = [
   "Your AI-powered memory assistant.",
@@ -11,14 +12,14 @@ const MESSAGES = [
 ];
 
 export default function HomePage() {
-  const router = useRouter();
   const [currentMessage, setCurrentMessage] = useState("");
   const [messageIndex, setMessageIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
   const [showFeatures, setShowFeatures] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
 
   useEffect(() => {
-    if (showFeatures) return;
+    if (showFeatures || showAuth) return;
 
     const currentText = MESSAGES[messageIndex];
     if (charIndex < currentText.length) {
@@ -35,10 +36,19 @@ export default function HomePage() {
       }, 2000);
       return () => clearTimeout(next);
     }
-  }, [charIndex, messageIndex, showFeatures]);
+  }, [charIndex, messageIndex, showFeatures, showAuth]);
 
+  const handleAuthClick = () => {
+    setShowAuth(true);
+  };
   return (
     <main className="relative h-screen w-full bg-black text-white overflow-hidden px-4">
+      <AnimatePresence>
+        {showAuth && (
+          <AuthSlider onClose={() => setShowAuth(false)} />
+        )}
+      </AnimatePresence>
+
       <div className="relative z-10 flex flex-col items-center justify-center h-full text-center transition-all duration-500">
         {!showFeatures ? (
           <>
@@ -58,13 +68,13 @@ export default function HomePage() {
 
             <div className="flex gap-4 mt-6 w-full max-w-xs justify-center">
               <button
-                onClick={() => router.push("/auth?mode=login")}
+                onClick={handleAuthClick}
                 className="border border-white px-6 py-3 rounded-lg hover:bg-white/10 transition flex-1"
               >
                 Login
               </button>
               <button
-                onClick={() => router.push("/auth?mode=signup")}
+                onClick={handleAuthClick}
                 className="border border-white px-6 py-3 rounded-lg hover:bg-white/10 transition flex-1"
               >
                 Signup

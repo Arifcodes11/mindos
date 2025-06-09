@@ -77,3 +77,53 @@ body {
 .flicker-glow {
   animation: flicker 2s infinite;
 }
+
+/* ========== Sliding Panel Styles ========== */
+
+.sliding-panel {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  background-color: #0a0a0a;
+}
+
+.panel {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.8s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 2rem;
+  z-index: 10;
+}
+
+/* Panel Sliding Transforms */
+.slide-left {
+  transform: translateX(-100%);
+}
+
+.slide-right {
+  transform: translateX(100%);
+}
+
+.panel-active {
+  transform: translateX(0%);
+  z-index: 20;
+}
+
+/* Optional: backdrop blur and neon borders for enhanced style */
+.glassy-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+}
