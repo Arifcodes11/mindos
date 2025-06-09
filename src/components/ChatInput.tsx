@@ -1,42 +1,81 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 interface ChatInputProps {
-  onSend: (message: string) => void;
-  isTyping: boolean;
+  onSendMessage: (message: string) => void;
 }
 
-const ChatInput: React.FC<ChatInputProps> = ({ onSend, isTyping }) => {
-  const [value, setValue] = useState('');
+const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage }) => {
+  const [message, setMessage] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleSend = (e: React.FormEvent) => {
+  const adjustTextareaHeight = () => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`;
+    }
+  };
+
+  useEffect(() => {
+    adjustTextareaHeight();
+  }, [message]);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (value.trim()) {
-      onSend(value);
-      setValue('');
+    if (message.trim()) {
+      onSendMessage(message);
+      setMessage('');
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto';
+      }
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e);
     }
   };
 
   return (
-    <form onSubmit={handleSend} className="w-full flex items-center gap-2 px-0 pb-6 pt-2 bg-transparent sticky bottom-0">
-      <div className="flex items-center w-full max-w-3xl mx-auto bg-gray-800 rounded-2xl shadow-lg px-6 py-3 gap-2 border border-gray-700">
+    <form onSubmit={handleSubmit} className="w-full">
+      <div className="relative flex items-center bg-gray-700 rounded-lg p-2">
         <textarea
-          className="flex-1 resize-none rounded-lg bg-gray-900 text-white p-3 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[56px] max-h-40 border-none scrollbar-thin scrollbar-thumb-blue-500 scrollbar-track-gray-900"
-          rows={1}
-          value={value}
-          onChange={e => setValue(e.target.value)}
+          ref={textareaRef}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={handleKeyDown}
           placeholder="Type your message..."
+          className="w-full p-3 pr-14 text-base bg-transparent text-white placeholder-gray-400 focus:outline-none resize-none min-h-[44px] max-h-[200px]"
+          rows={1}
         />
         <button
           type="submit"
-          className="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-full transition flex items-center justify-center h-10 w-10 shadow-md"
+          disabled={!message.trim()}
+          className={`absolute right-2 p-2.5 rounded-lg transition-colors ${
+            message.trim()
+              ? 'text-blue-400 hover:bg-blue-500/10 active:bg-blue-500/20'
+              : 'text-gray-500 cursor-not-allowed'
+          }`}
+          aria-label="Send message"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+            />
           </svg>
         </button>
       </div>
-      {isTyping && <div className="ml-2 text-gray-400 animate-pulse">Assistant is typing...</div>}
     </form>
   );
 };

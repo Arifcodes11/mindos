@@ -1,4 +1,7 @@
+"use client";
+
 import React, { useState } from 'react';
+import Image from 'next/image';
 
 export interface Chat {
   id: string;
@@ -80,6 +83,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           <span className="text-2xl">×</span>
         </button>
       </div>
+
       {/* Chat List */}
       <div className="flex-1 overflow-y-auto p-2 space-y-2">
         {chats.length === 0 && <div className="text-gray-400 text-center mt-8">No conversations</div>}
@@ -111,6 +115,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           </div>
         ))}
       </div>
+
       {/* User/Settings/Profile */}
       <div className="p-4 border-t border-gray-800 flex flex-col gap-2">
         <button className="w-full py-2 px-4 bg-gray-800 rounded hover:bg-gray-700 transition font-semibold">Upgrade</button>

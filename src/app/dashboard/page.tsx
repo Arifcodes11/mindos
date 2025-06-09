@@ -24,9 +24,22 @@ type ChatWithMessages = Chat & { messages: Message[] };
 const Dashboard: React.FC = () => {
   const [chats, setChats] = useState<ChatWithMessages[]>(getInitialChats());
   const [selectedChatId, setSelectedChatId] = useState<string | null>(chats[0]?.id || null);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      setSidebarOpen(!mobile);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Persist chats
   useEffect(() => {
@@ -36,7 +49,9 @@ const Dashboard: React.FC = () => {
   // Select chat
   const selectChat = (id: string) => {
     setSelectedChatId(id);
-    setSidebarOpen(false);
+    if (isMobile) {
+      setSidebarOpen(false);
+    }
   };
 
   // New chat
@@ -51,7 +66,10 @@ const Dashboard: React.FC = () => {
     };
     setChats([newChat, ...chats]);
     setSelectedChatId(newId);
-    setSidebarOpen(false);
+    setMessages([]);
+    if (isMobile) {
+      setSidebarOpen(false);
+    }
   };
 
   // Delete chat
@@ -60,6 +78,7 @@ const Dashboard: React.FC = () => {
     setChats(filtered);
     if (selectedChatId === id && filtered.length > 0) setSelectedChatId(filtered[0].id);
     else if (filtered.length === 0) newChat();
+    setMessages([]);
   };
 
   // Rename chat
@@ -68,57 +87,52 @@ const Dashboard: React.FC = () => {
   };
 
   // Send message
-  const sendMessage = (message: string) => {
-    if (!selectedChatId) return;
-    setChats(chats => chats.map(chat =>
-      chat.id === selectedChatId
-        ? { ...chat, messages: [...chat.messages, { id: uuidv4(), role: 'user', content: message }] }
-        : chat
-    ));
+  const sendMessage = async (content: string) => {
+    if (!content.trim()) return;
+
+    const newMessage: Message = {
+      id: uuidv4(),
+      role: 'user',
+      content,
+    };
+
+    setMessages(prev => [...prev, newMessage]);
     setIsTyping(true);
+
+    // Simulate AI response
     setTimeout(() => {
-      setChats(chats => chats.map(chat =>
-        chat.id === selectedChatId
-          ? { ...chat, messages: [...chat.messages, { id: uuidv4(), role: 'assistant', content: 'This is a mock response. (Add your AI logic here!)' }] }
-          : chat
-      ));
+      const aiResponse: Message = {
+        id: uuidv4(),
+        role: 'assistant',
+        content: 'This is a simulated AI response. In a real application, this would be the response from your AI model.',
+      };
+      setMessages(prev => [...prev, aiResponse]);
       setIsTyping(false);
-    }, 1200);
+    }, 1000);
   };
 
   const selectedChat = chats.find(c => c.id === selectedChatId);
 
   return (
-    <div className="flex h-screen w-screen bg-gray-900 text-white">
-      {/* Desktop Sidebar: expanded or collapsed */}
-      <div className={`hidden md:flex h-full transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-14'} relative z-10`}> 
-        {sidebarOpen ? (
-          <Sidebar
-            chats={chats}
-            selectedChatId={selectedChatId}
-            onNewChat={newChat}
-            onSelectChat={selectChat}
-            onDeleteChat={deleteChat}
-            onRenameChat={renameChat}
-            onToggleSidebar={() => setSidebarOpen(false)}
-            sidebarOpen={sidebarOpen}
-          />
-        ) : (
-          <div className="flex flex-col items-center justify-between h-full w-14 bg-gray-900 border-r border-gray-800">
-            <button
-              className="mt-4 p-2 rounded bg-gray-800 text-white hover:bg-gray-700"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Expand sidebar"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M7 7l10 5-10 5V7z" />
-              </svg>
-            </button>
-          </div>
-        )}
-      </div>
-      {/* Mobile Sidebar (overlays) */}
-      <div className={`fixed inset-0 z-30 md:hidden transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+    <div className="flex h-[100dvh] w-full bg-gray-900 text-white overflow-hidden">
+      {/* Mobile Menu Button */}
+      <button
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        className="fixed top-4 left-4 z-50 md:hidden p-3 rounded-lg bg-gray-800 hover:bg-gray-700 shadow-lg"
+        aria-label="Toggle menu"
+      >
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      {/* Sidebar */}
+      <div className={`
+        fixed md:static inset-y-0 left-0 z-40
+        transform transition-transform duration-300 ease-in-out
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+        w-[85%] max-w-[320px] md:w-72
+      `}>
         <Sidebar
           chats={chats}
           selectedChatId={selectedChatId}
@@ -129,23 +143,58 @@ const Dashboard: React.FC = () => {
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           sidebarOpen={sidebarOpen}
         />
-        {/* Overlay for mobile */}
-        {sidebarOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-40 z-40" onClick={() => setSidebarOpen(false)} />
-        )}
       </div>
-      {/* Chat area always expands to fill available space */}
-      <div className="relative flex flex-col flex-1 h-full transition-all duration-300">
-        <ChatArea messages={selectedChat?.messages || []} isTyping={isTyping} />
-        <ChatInput onSend={sendMessage} isTyping={isTyping} />
+
+      {/* Overlay for mobile */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-30 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col h-full relative">
+        {/* Chat Area */}
+        <div className="flex-1 overflow-hidden">
+          {selectedChat ? (
+            <div className="h-full flex flex-col">
+              <div className="flex-1 overflow-y-auto">
+                <ChatArea messages={messages} isTyping={isTyping} />
+              </div>
+              <div className="w-full p-4 bg-gray-800 border-t border-gray-700">
+                <ChatInput onSendMessage={sendMessage} />
+              </div>
+            </div>
+          ) : (
+            <div className="h-full flex items-center justify-center bg-gray-800 px-4">
+              <div className="text-center w-full max-w-sm">
+                <h2 className="text-2xl font-semibold text-white mb-3">Welcome to Second Brain</h2>
+                <p className="text-gray-400 mb-6">Start a new chat to begin your conversation</p>
+                <button
+                  onClick={() => newChat()}
+                  className="w-full bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors text-base font-medium"
+                >
+                  New Chat
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-      {/* Settings Modal (dummy) */}
+
+      {/* Settings Modal */}
       {showSettings && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-          <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-800 p-6 rounded-lg shadow-lg w-full max-w-md">
             <h2 className="text-xl font-bold mb-4">Settings</h2>
             <p>Theme toggle and other settings coming soon!</p>
-            <button className="mt-6 px-4 py-2 bg-blue-600 rounded text-white" onClick={() => setShowSettings(false)}>Close</button>
+            <button
+              className="mt-6 w-full bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition font-medium"
+              onClick={() => setShowSettings(false)}
+            >
+              Close
+            </button>
           </div>
         </div>
       )}

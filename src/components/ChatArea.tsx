@@ -1,6 +1,6 @@
-import React from 'react';
-import ReactMarkdown from 'react-markdown';
-import 'prismjs/themes/prism-tomorrow.css';
+"use client";
+import React, { useRef, useEffect } from 'react';
+import Image from 'next/image';
 
 export interface Message {
   id: string;
@@ -10,48 +10,78 @@ export interface Message {
 
 interface ChatAreaProps {
   messages: Message[];
-  isTyping?: boolean;
+  isTyping: boolean;
 }
 
-const TypingDots = () => (
-  <div className="flex items-center gap-1 mt-2 ml-10">
-    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
-    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
-  </div>
-);
-
 const ChatArea: React.FC<ChatAreaProps> = ({ messages, isTyping }) => {
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isTyping]);
+
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-800 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-900">
-      {messages.map((msg) => (
+    <div className="flex-1 overflow-y-auto p-2 md:p-4 space-y-3 md:space-y-4 custom-scrollbar">
+      {messages.map((message) => (
         <div
-          key={msg.id}
-          className={`flex items-center ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          key={message.id}
+          className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
         >
-          {msg.role === 'assistant' && (
-            <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center mr-2">🤖</div>
-          )}
-          <div
-            className={`max-w-xl px-5 py-3 rounded-2xl shadow-lg text-base whitespace-pre-line border '
-              ${msg.role === 'user' ? 'bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded-br-md border-blue-400' : 'bg-gradient-to-br from-gray-700 to-gray-800 text-gray-100 rounded-bl-md border-gray-600'}
-            `}
-          >
-            <ReactMarkdown>{msg.content}</ReactMarkdown>
+          <div className={`flex items-start gap-2 md:gap-3 ${message.role === 'user' ? 'flex-row-reverse' : ''}`}>
+            {/* Avatar */}
+            <div className="flex-shrink-0">
+              {message.role === 'user' ? (
+                <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+              )}
+            </div>
+            {/* Message Bubble */}
+            <div
+              className={`p-2.5 md:p-3 rounded-xl max-w-[85%] md:max-w-[70%] text-sm md:text-base ${
+                message.role === 'user'
+                  ? 'bg-blue-600 text-white rounded-tr-none'
+                  : 'bg-gray-700 text-white rounded-tl-none'
+              }`}
+            >
+              {message.content}
+            </div>
           </div>
-          {msg.role === 'user' && (
-            <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center ml-2">🧑</div>
-          )}
         </div>
       ))}
       {isTyping && (
-        <div className="flex items-center justify-start">
-          <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center mr-2">🤖</div>
-          <div className="max-w-xl px-5 py-3 rounded-2xl shadow-lg text-base bg-gradient-to-br from-gray-700 to-gray-800 text-gray-100 border border-gray-600">
-            <TypingDots />
+        <div className="flex justify-start">
+          <div className="flex items-start gap-2 md:gap-3">
+            <div className="flex-shrink-0">
+              <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center">
+                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+            <div className="bg-gray-700 text-white p-2.5 md:p-3 rounded-xl rounded-tl-none max-w-[85%] md:max-w-[70%] text-sm md:text-base">
+              <div className="typing-indicator flex space-x-1">
+                <span className="dot animate-bounce" style={{ animationDelay: '0s' }}>.</span>
+                <span className="dot animate-bounce" style={{ animationDelay: '0.2s' }}>.</span>
+                <span className="dot animate-bounce" style={{ animationDelay: '0.4s' }}>.</span>
+              </div>
+            </div>
           </div>
         </div>
       )}
+      <div ref={messagesEndRef} />
     </div>
   );
 };
