@@ -39,20 +39,15 @@ const Sidebar: React.FC<SidebarProps> = ({
   };
 
   return (
-    <aside
-      className={`
-        flex flex-col h-full w-full bg-gray-900 text-white border-r border-gray-800 transition-transform duration-300 z-20
-        md:static md:translate-x-0
-        fixed top-0 left-0 md:h-full h-screen
-        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-      `}
-      style={{ maxWidth: '100vw' }}
-    >
-      {/* Collapse/close button (desktop only, always at top) */}
-      <div className="flex items-center justify-between p-2 md:p-4 border-b border-gray-800">
+    <aside className="h-full text-white border-r border-gray-800 flex flex-col">
+      {/* Header */}
+      <div className="flex items-center justify-between p-2 md:p-4 pr-6 border-b border-gray-800">
         <div className="flex-1">
           {!isCreatingNewChat ? (
-            <button className="w-full py-2 px-4 bg-gray-800 rounded hover:bg-gray-700 transition font-semibold flex items-center gap-2" onClick={() => setIsCreatingNewChat(true)}>
+            <button 
+              className="w-full py-2 px-4 bg-gray-800 rounded hover:bg-gray-700 transition font-semibold flex items-center gap-2" 
+              onClick={() => setIsCreatingNewChat(true)}
+            >
               <span className="text-lg">+</span> New Chat
             </button>
           ) : (
@@ -72,15 +67,22 @@ const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
         </div>
-        {/* Collapse/close button (desktop only) */}
-        <button className="ml-2 hidden md:block p-2 rounded hover:bg-gray-800" onClick={onToggleSidebar} aria-label="Collapse sidebar">
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        {/* Close button */}
+        <button 
+          className="ml-2 p-2 rounded hover:bg-gray-800" 
+          onClick={onToggleSidebar}
+          aria-label="Close sidebar"
+        >
+          <svg 
+            className="w-6 h-6"
+            fill="none" 
+            stroke="currentColor" 
+            strokeWidth={2} 
+            viewBox="0 0 24 24"
+            style={{ transform: 'rotate(180deg)' }}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
-        </button>
-        {/* Mobile close button (×) */}
-        <button className="ml-2 md:hidden" onClick={onToggleSidebar}>
-          <span className="text-2xl">×</span>
         </button>
       </div>
 

@@ -5,7 +5,9 @@ interface ChatInputProps {
   onSendMessage: (message: string) => void;
 }
 
-const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage }) => {
+const ChatInput: React.FC<ChatInputProps> = ({
+  onSendMessage,
+}) => {
   const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -41,40 +43,53 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage }) => {
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
-      <div className="relative flex items-center bg-gray-700 rounded-lg p-2">
-        <textarea
-          ref={textareaRef}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Type your message..."
-          className="w-full p-3 pr-14 text-base bg-transparent text-white placeholder-gray-400 focus:outline-none resize-none min-h-[44px] max-h-[200px]"
-          rows={1}
-        />
-        <button
-          type="submit"
-          disabled={!message.trim()}
-          className={`absolute right-2 p-2.5 rounded-lg transition-colors ${
-            message.trim()
-              ? 'text-blue-400 hover:bg-blue-500/10 active:bg-blue-500/20'
-              : 'text-gray-500 cursor-not-allowed'
-          }`}
-          aria-label="Send message"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      <div className="bg-gray-800 rounded-xl p-2 flex flex-col gap-2 relative shadow-lg">
+        <div className="flex items-center relative">
+          <button className="p-2 rounded-lg text-gray-400 hover:bg-gray-700/10 active:bg-gray-700/20" aria-label="Add more context">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+          </button>
+          <textarea
+            ref={textareaRef}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Ask anything..."
+            className="flex-1 text-base bg-transparent text-white placeholder-gray-400 focus:outline-none resize-none min-h-[24px] max-h-[150px] overflow-hidden pl-2 pr-12"
+            rows={1}
+          />
+          <button
+            type="submit"
+            disabled={!message.trim()}
+            className={`absolute right-0 p-2.5 rounded-lg transition-colors ${
+              message.trim()
+                ? 'text-blue-400 hover:bg-blue-500/10 active:bg-blue-500/20'
+                : 'text-gray-500 cursor-not-allowed'
+            }`}
+            aria-label="Send message"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-            />
-          </svg>
-        </button>
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-700 mx-2">
+          <button className="px-3 py-1.5 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Search</button>
+          <button className="px-3 py-1.5 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Reason</button>
+          <button className="px-3 py-1.5 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Deep research</button>
+        </div>
       </div>
     </form>
   );
