@@ -61,7 +61,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 onKeyDown={e => { if (e.key === 'Enter') handleCreate(); }}
               />
               <div className="flex gap-2">
-                <button className="flex-1 px-2 py-1 bg-blue-600 rounded hover:bg-blue-700" onClick={handleCreate}>Create</button>
+                <button className="flex-1 px-2 py-1 bg-gray-700 rounded hover:bg-gray-600" onClick={handleCreate}>Create</button>
                 <button className="flex-1 px-2 py-1 bg-gray-700 rounded hover:bg-gray-600" onClick={() => { setIsCreatingNewChat(false); setNewChatTitle(''); }}>Cancel</button>
               </div>
             </div>
@@ -98,14 +98,14 @@ const Sidebar: React.FC<SidebarProps> = ({
               {chat.title}
             </button>
             <button
-              className="text-xs text-gray-400 hover:text-red-500 px-2"
+              className="text-xs text-gray-400 hover:text-gray-300 px-2"
               onClick={() => onDeleteChat(chat.id)}
               title="Delete"
             >
               🗑
             </button>
             <button
-              className="text-xs text-gray-400 hover:text-blue-400 px-2"
+              className="text-xs text-gray-400 hover:text-gray-300 px-2"
               onClick={() => {
                 const newTitle = prompt('Rename chat', chat.title);
                 if (newTitle) onRenameChat(chat.id, newTitle);

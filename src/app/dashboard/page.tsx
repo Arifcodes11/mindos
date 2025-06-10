@@ -173,6 +173,14 @@ const Dashboard: React.FC = () => {
               <div className="w-full max-w-3xl">
                 <ChatInput onSendMessage={sendMessage} />
               </div>
+              <div className="w-full flex justify-center mt-4">
+                <button
+                  onClick={() => newChat()}
+                  className="w-full bg-gray-700 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors text-base font-medium"
+                >
+                  New Chat
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -185,7 +193,7 @@ const Dashboard: React.FC = () => {
             <h2 className="text-xl font-bold mb-4">Settings</h2>
             <p>Theme toggle and other settings coming soon!</p>
             <button
-              className="mt-6 w-full bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition font-medium"
+              className="mt-6 w-full bg-gray-700 text-white px-4 py-3 rounded-lg hover:bg-gray-600 transition font-medium"
               onClick={() => setShowSettings(false)}
             >
               Close

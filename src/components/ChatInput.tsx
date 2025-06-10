@@ -64,7 +64,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
             disabled={!message.trim()}
             className={`absolute right-0 p-2.5 rounded-lg transition-colors ${
               message.trim()
-                ? 'text-blue-400 hover:bg-blue-500/10 active:bg-blue-500/20'
+                ? 'text-gray-400 hover:bg-gray-700 active:bg-gray-600'
                 : 'text-gray-500 cursor-not-allowed'
             }`}
             aria-label="Send message"
