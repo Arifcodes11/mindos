@@ -102,13 +102,13 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
       <div className="flex items-start">
         <div className="flex items-center h-5">
           <input
-            id="terms"
+            id="signUpTerms"
             type="checkbox"
             className="w-4 h-4 rounded bg-gray-50"
             required
           />
         </div>
-        <label htmlFor="terms" className="ml-3 text-sm text-gray-500 cursor-pointer">
+        <label htmlFor="signUpTerms" className="ml-3 text-sm text-gray-500 cursor-pointer">
           I agree to the{' '}
           <a href="#" className="text-brightColor hover:underline font-medium">
             Terms of Service

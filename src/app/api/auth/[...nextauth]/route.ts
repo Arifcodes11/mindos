@@ -9,7 +9,8 @@ const authOptions = {
         username: { label: "Username", type: "text", placeholder: "jsmith" },
         password: { label: "Password", type: "password" }
       },
-      async authorize(credentials, req) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      async authorize(_credentials, _req) {
         // Add your own logic here to retrieve the user from the database
         // and check the credentials
         const user = { id: "1", name: "J Smith", email: "jsmith@example.com" }
