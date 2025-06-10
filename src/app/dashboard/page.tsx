@@ -136,7 +136,6 @@ const Dashboard: React.FC = () => {
           onDeleteChat={deleteChat}
           onRenameChat={renameChat}
           onToggleSidebar={() => setSidebarOpen(false)}
-          sidebarOpen={sidebarOpen}
         />
       </div>
 

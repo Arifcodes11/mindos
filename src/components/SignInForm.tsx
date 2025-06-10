@@ -67,12 +67,12 @@ const SignInForm: React.FC<SignInFormProps> = ({
         <div className="flex items-start">
           <div className="flex items-center h-5">
             <input
-              id="remember"
+              id="signInRemember"
               type="checkbox"
               className="w-4 h-4 rounded bg-gray-50"
             />
           </div>
-          <label htmlFor="remember" className="ml-3 text-sm text-gray-500 cursor-pointer">
+          <label htmlFor="signInRemember" className="ml-3 text-sm text-gray-500 cursor-pointer">
             Remember me
           </label>
         </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 
 export interface Chat {
   id: string;
@@ -16,7 +15,6 @@ interface SidebarProps {
   onDeleteChat: (id: string) => void;
   onRenameChat: (id: string, newTitle: string) => void;
   onToggleSidebar?: () => void;
-  sidebarOpen?: boolean;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
@@ -27,7 +25,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   onDeleteChat,
   onRenameChat,
   onToggleSidebar,
-  sidebarOpen = true,
 }) => {
   const [isCreatingNewChat, setIsCreatingNewChat] = useState(false);
   const [newChatTitle, setNewChatTitle] = useState('');
