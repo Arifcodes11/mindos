@@ -3,8 +3,9 @@ import React, { useRef, useEffect } from 'react';
 
 export interface Message {
   id: string;
-  role: 'user' | 'assistant';
+  sender: 'user' | 'assistant';
   content: string;
+  timestamp: string;
 }
 
 interface ChatAreaProps {
@@ -28,12 +29,12 @@ const ChatArea: React.FC<ChatAreaProps> = ({ messages, isTyping }) => {
       {messages.map((message) => (
         <div
           key={message.id}
-          className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
         >
-          <div className={`flex items-start gap-2 md:gap-3 ${message.role === 'user' ? 'flex-row-reverse' : ''}`}>
+          <div className={`flex items-start gap-2 md:gap-3 ${message.sender === 'user' ? 'flex-row-reverse' : ''}`}>
             {/* Avatar */}
             <div className="flex-shrink-0">
-              {message.role === 'user' ? (
+              {message.sender === 'user' ? (
                 <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center">
                   <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -50,12 +51,15 @@ const ChatArea: React.FC<ChatAreaProps> = ({ messages, isTyping }) => {
             {/* Message Bubble */}
             <div
               className={`p-2.5 md:p-3 rounded-xl max-w-[85%] md:max-w-[70%] text-sm md:text-base ${
-                message.role === 'user'
+                message.sender === 'user'
                   ? 'bg-gray-700 text-white rounded-tr-none'
                   : 'bg-gray-700 text-white rounded-tl-none'
               }`}
             >
               {message.content}
+              <div className="text-xs text-gray-400 mt-1">
+                {new Date(message.timestamp).toLocaleTimeString()}
+              </div>
             </div>
           </div>
         </div>

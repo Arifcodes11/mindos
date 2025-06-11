@@ -3,12 +3,15 @@ import React, { useState, useRef, useEffect } from 'react';
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
+  chatMessage: string;
+  setChatMessage: React.Dispatch<React.SetStateAction<string>>;
 }
 
 const ChatInput: React.FC<ChatInputProps> = ({
   onSendMessage,
+  chatMessage,
+  setChatMessage
 }) => {
-  const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const adjustTextareaHeight = () => {
@@ -20,14 +23,15 @@ const ChatInput: React.FC<ChatInputProps> = ({
   };
 
   useEffect(() => {
+    setChatMessage(chatMessage); // Ensure internal state is in sync with prop
     adjustTextareaHeight();
-  }, [message]);
+  }, [chatMessage, setChatMessage]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (message.trim()) {
-      onSendMessage(message);
-      setMessage('');
+    if (chatMessage.trim()) {
+      onSendMessage(chatMessage);
+      setChatMessage(''); // Clear input after sending
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
       }
@@ -52,8 +56,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
           </button>
           <textarea
             ref={textareaRef}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            value={chatMessage}
+            onChange={(e) => setChatMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask anything..."
             className="flex-1 text-base bg-transparent text-white placeholder-gray-400 focus:outline-none resize-none min-h-[24px] max-h-[150px] overflow-hidden pl-2 pr-12"
@@ -61,9 +65,9 @@ const ChatInput: React.FC<ChatInputProps> = ({
           />
           <button
             type="submit"
-            disabled={!message.trim()}
+            disabled={!chatMessage.trim()}
             className={`absolute right-0 p-2.5 rounded-lg transition-colors ${
-              message.trim()
+              chatMessage.trim()
                 ? 'text-gray-400 hover:bg-gray-700 active:bg-gray-600'
                 : 'text-gray-500 cursor-not-allowed'
             }`}
