@@ -28,7 +28,7 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
   };
 
   const buttonClasses = "w-full text-white" +
-    " bg-[#797987] hover:bg-[#5e5e6e] focus:ring-4 focus:outline-none focus:ring-[#797987]/50" +
+    " bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 focus:ring-4 focus:outline-none focus:ring-blue-300/50" +
     " font-medium rounded-lg text-sm px-5 py-3 text-center transition-all duration-200 transform hover:scale-[1.02] hover:shadow-md";
   const buttonForGFT = "inline-flex w-full justify-center items-center rounded-lg border border-gray-300 bg-white py-2.5 px-4 text-sm font-medium text-gray-500 hover:bg-gray-50 shadow-sm transition-all duration-200 hover:shadow hover:border-gray-400";
 
@@ -65,7 +65,7 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
         {/* Mobile View */}
         <div className="md:hidden w-full h-full flex flex-col">
           {/* Info Panel (Top) */}
-          <div className="h-[50vh] bg-[#797987] px-4 py-4 text-white overflow-hidden">
+          <div className="h-[50vh] bg-gray-900/90 backdrop-blur-md px-4 py-4 text-white overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
                 key={isLogin ? 'login-info' : 'signup-info'}
@@ -99,7 +99,7 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
             </AnimatePresence>
           </div>
           {/* Form Panel (Bottom) */}
-          <div className="h-[50vh] bg-white px-4 py-4 overflow-y-auto">
+          <div className="h-[50vh] bg-black/90 backdrop-blur-md px-4 py-4 overflow-y-auto">
             <AnimatePresence mode="wait">
               <motion.div
                 key={isLogin ? 'login-form' : 'signup-form'}
@@ -170,7 +170,7 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
         <div className="hidden md:flex w-full h-full">
           {/* Left Panel */}
           <motion.div
-            className="w-1/2 h-full flex flex-col items-center justify-start bg-[#797987] text-white"
+            className="w-1/2 h-full flex flex-col items-center justify-start bg-gray-900/90 text-white"
             animate={{ x: isLogin ? 0 : '100%' }}
             transition={{ type: 'spring', stiffness: 100, damping: 20 }}
           >
@@ -198,7 +198,7 @@ const AuthSlider: React.FC<AuthSliderProps> = ({ onClose }) => {
 
           {/* Right Panel */}
           <motion.div
-            className="w-1/2 h-full flex flex-col items-center justify-center bg-white"
+            className="w-1/2 h-full flex flex-col items-center justify-center bg-black/90"
             animate={{ x: isLogin ? 0 : '-100%' }}
             transition={{ type: 'spring', stiffness: 100, damping: 20 }}
           >
