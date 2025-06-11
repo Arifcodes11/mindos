@@ -61,11 +61,11 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
-      <div className="relative z-10 flex flex-col items-center justify-center h-full text-center transition-all duration-500 pt-20">
+      <div className="relative z-10 flex flex-col items-center justify-center h-full text-center transition-all duration-500 pt-32">
         {/* Hero Section - Main Content */}
         <div className="max-w-4xl mx-auto space-y-8">
-          <h1 className="text-8xl sm:text-9xl lg:text-[10rem] font-extrabold mb-4 leading-none">
-            <span className="flicker-glow bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400 drop-shadow-[0_15px_15px_rgba(0,0,0,0.5)]">MindOS</span>
+          <h1 className="text-8xl sm:text-9xl lg:text-[14rem] font-extrabold mb-4 leading-none">
+            <span className="flicker-glow bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400 drop-shadow-[10px_10px_0px_black] will-change-transform transform translate-z-0">MindOS</span>
           </h1>
           <p className="text-lg text-gray-400 h-6 mt-4">
             {currentMessage}
