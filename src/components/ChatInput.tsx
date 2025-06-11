@@ -47,7 +47,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
-      <div className="bg-gray-800 rounded-xl p-2 flex flex-col gap-2 relative shadow-lg">
+      <div className="bg-gray-800 rounded-xl p-2 flex flex-col gap-1 relative shadow-lg">
         <div className="flex items-center relative">
           <button className="p-2 rounded-lg text-gray-400 hover:bg-gray-700/10 active:bg-gray-700/20" aria-label="Add more context">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -89,10 +89,10 @@ const ChatInput: React.FC<ChatInputProps> = ({
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-700 mx-2">
-          <button className="px-3 py-1.5 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Search</button>
-          <button className="px-3 py-1.5 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Reason</button>
-          <button className="px-3 py-1.5 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Deep research</button>
+        <div className="flex flex-wrap gap-2 pt-1 border-t border-gray-700 mx-2">
+          <button className="px-3 py-1 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Search</button>
+          <button className="px-3 py-1 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Reason</button>
+          <button className="px-3 py-1 text-sm bg-gray-700 rounded-full text-gray-300 hover:bg-gray-600 transition-colors">Deep research</button>
         </div>
       </div>
     </form>

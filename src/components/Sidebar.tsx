@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from 'react';
-import { FaPlus, FaSearch, FaHistory, FaBell, FaUser, FaSignOutAlt, FaUpload, FaChartPie, FaRegClock } from "react-icons/fa";
+import { FaPlus, FaSearch, FaHistory, FaBell, FaUser, FaSignOutAlt, FaUpload, FaChartPie, FaRegClock, FaEdit, FaTrash } from "react-icons/fa";
+import { Message } from './ChatArea'; // Import Message from ChatArea.tsx
 
 export interface Chat {
   id: string;
   title: string;
+  messages: Message[];
 }
 
 interface SidebarProps {
@@ -90,21 +92,21 @@ const Sidebar: React.FC<SidebarProps> = ({
                   {chat.title}
                 </button>
                 <button
-                  className="text-xs text-gray-400 hover:text-gray-300 px-2"
-                  onClick={() => onDeleteChat(chat.id)}
-                  title="Delete"
-                >
-                  🗑
-                </button>
-                <button
-                  className="text-xs text-gray-400 hover:text-gray-300 px-2"
+                  className="text-xs text-gray-400 hover:text-gray-300 px-2 [font-family:\'Space_Grotesk\']"
                   onClick={() => {
                     const newTitle = prompt('Rename chat', chat.title);
                     if (newTitle) onRenameChat(chat.id, newTitle);
                   }}
                   title="Rename"
                 >
-                  ✏️
+                  <FaEdit />
+                </button>
+                <button
+                  className="text-xs text-red-400 hover:text-red-300 px-2 [font-family:\'Space_Grotesk\']"
+                  onClick={() => onDeleteChat(chat.id)}
+                  title="Delete"
+                >
+                  <FaTrash />
                 </button>
               </div>
             ))}
@@ -112,11 +114,11 @@ const Sidebar: React.FC<SidebarProps> = ({
 
           {/* User/Settings/Profile */}
           <div className="p-4 border-t border-gray-800 flex flex-col gap-2">
-            <button className="w-full py-2 px-4 bg-gray-800 rounded hover:bg-gray-700 transition font-semibold">Upgrade</button>
-            <button className="w-full py-2 px-4 bg-gray-800 rounded hover:bg-gray-700 transition font-semibold">Settings</button>
+            <button className="w-full py-2 px-4 bg-gray-800 rounded hover:bg-gray-700 transition font-semibold [font-family:\'Space_Grotesk\']">Upgrade</button>
+            <button className="w-full py-2 px-4 bg-gray-800 rounded hover:bg-gray-700 transition font-semibold [font-family:\'Space_Grotesk\']">Settings</button>
             <div className="flex items-center gap-2 mt-2">
               <div className="w-8 h-8 rounded-full bg-gray-700" />
-              <span className="truncate">User Name</span>
+              <span className="truncate [font-family:\'Space_Grotesk\']">User Name</span>
             </div>
           </div>
         </main>

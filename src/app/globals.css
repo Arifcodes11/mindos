@@ -124,3 +124,9 @@ body {
   width: 100%;
   box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
 }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}

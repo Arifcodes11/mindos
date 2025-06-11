@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Message } from '@/components/ChatArea';
+import { FaPaperPlane, FaSpinner } from 'react-icons/fa';
+import { Message } from './ChatArea';
 
 interface ChatInterfaceProps {
   selectedChatId: string | null;
   messages: Message[];
-  onSendMessage: (content: string) => void;
+  onSendMessage: (message: string) => void;
   isTyping: boolean;
 }
 
@@ -104,7 +105,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             type="submit"
             className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-700 hover:from-blue-500 hover:to-purple-600 text-white rounded-lg transition-all duration-200 transform hover:scale-[1.02] hover:shadow-md [font-family:'Space_Grotesk']"
           >
-            Send
+            {isTyping ? (
+              <FaSpinner className="animate-spin" />
+            ) : (
+              <FaPaperPlane />
+            )}
           </button>
         </div>
       </form>

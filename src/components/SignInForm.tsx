@@ -29,7 +29,7 @@ const SignInForm: React.FC<SignInFormProps> = ({
     e.preventDefault();
     try {
       await login(formData.email, formData.password);
-      router.push('/dashboard');
+    router.push('/dashboard');
     } catch (error) {
       console.error('Login failed:', error);
       // TODO: Show error message to user
@@ -70,11 +70,11 @@ const SignInForm: React.FC<SignInFormProps> = ({
       </div>
       <div className="flex items-center justify-between">
         <div className="flex items-center">
-          <input
+            <input
             id="remember"
-            type="checkbox"
+              type="checkbox"
             className="h-4 w-4 rounded border-white/10 bg-white/[0.05] text-blue-600 focus:ring-blue-500/50 [font-family:'Space_Grotesk']"
-          />
+            />
           <label htmlFor="remember" className="ml-2 block text-sm text-gray-400 [font-family:'Space_Grotesk']">
             Remember me
           </label>

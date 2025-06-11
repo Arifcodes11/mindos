@@ -311,7 +311,7 @@ const Dashboard: React.FC = () => {
       
       const data = await response.json();
       const aiResponse: ChatMessage = { 
-        id: uuidv4(), 
+          id: uuidv4(),
         sender: 'assistant', 
         content: data.reply,
         timestamp: new Date().toISOString()
@@ -323,7 +323,7 @@ const Dashboard: React.FC = () => {
             : chat
         )
       );
-      setMessages(prev => [...prev, aiResponse]);
+        setMessages(prev => [...prev, aiResponse]);
 
     } catch (error) {
       console.error('Error sending message:', error);
@@ -462,13 +462,13 @@ const Dashboard: React.FC = () => {
       toast.success('Reminder added successfully');
       setShowReminderModal(false);
       setNewReminder({ title: "", details: "", datetime: "" });
-    } catch (error) {
+    } catch {
       toast.error('Failed to add reminder. Please try again.');
     }
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white font-spaceGrotesk relative">
+    <div className="fixed inset-0 w-full h-full bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white font-spaceGrotesk">
       {/* Animated background orb */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <div className="absolute left-1/2 top-1/3 w-[600px] h-[600px] bg-gradient-to-br from-blue-600 via-purple-700 to-pink-500 opacity-30 rounded-full blur-3xl animate-pulse -translate-x-1/2" />
@@ -509,36 +509,36 @@ const Dashboard: React.FC = () => {
           >
             <FaRegClock />
           </button>
-          <button 
+        <button
             onClick={() => setCurrentView("notifications")} 
             className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200" 
             title="Notifications"
           >
             <FaBell />
-          </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
               <Avatar className="cursor-pointer">
                 <AvatarImage src="/placeholder-user.jpg" alt="User Avatar" />
                 <AvatarFallback className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
                   {userProfile.email.charAt(0).toUpperCase()}
                 </AvatarFallback>
-              </Avatar>
-            </DropdownMenuTrigger>
+            </Avatar>
+          </DropdownMenuTrigger>
             <DropdownMenuContent className="bg-white/10 backdrop-blur-md border border-white/10 text-white rounded-lg p-2">
               <DropdownMenuLabel className="px-2 py-1 text-sm font-semibold">
                 {userProfile.name}
                 <div className="text-xs text-gray-400">{userProfile.email}</div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator className="bg-white/10" />
-              <DropdownMenuItem 
-                onClick={handleLogout} 
+            <DropdownMenuItem
+              onClick={handleLogout}
                 className="flex items-center gap-2 px-2 py-1 rounded-md cursor-pointer hover:bg-white/20 transition-colors"
-              >
+            >
                 <FaSignOutAlt className="text-red-400" /> Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
           <button 
             onClick={handleLogout} 
             className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200" 
@@ -546,277 +546,297 @@ const Dashboard: React.FC = () => {
           >
             <FaSignOutAlt />
           </button>
-        </div>
+      </div>
       </div>
 
       {/* Main Content */}
       <div className="flex h-[calc(100vh-72px)]">
         {/* Sidebar */}
         <aside 
-          className={`z-20 bg-white/10 backdrop-blur-md border-r border-white/10 w-64 p-6 flex flex-col gap-4 transition-transform duration-300 fixed md:relative ${
+          className={`z-20 bg-white/10 backdrop-blur-md border-r border-white/10 w-64 flex flex-col transition-transform duration-300 fixed md:relative ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
           }`}
         >
-          <button 
-            onClick={() => { newChat(); }}
-            className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 ${
-              currentView === "chat" && selectedChatId === null
-                ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
-                : "hover:bg-white/10"
-            }`}
-          >
-            <FaPlus /> New Chat
-          </button>
-          <div className="flex-1 overflow-y-auto space-y-2 mt-4">
-            {chats.map(chat => (
+          <div className="flex flex-col h-full">
+            <div className="p-4">
               <button
-                key={chat.id}
-                onClick={() => selectChat(chat.id)}
-                className={`flex items-center justify-between w-full p-3 rounded-lg transition-all duration-200 group ${
-                  selectedChatId === chat.id 
+                onClick={() => { newChat(); }}
+                className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 w-full ${
+                  currentView === "chat" && selectedChatId === null
                     ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
                     : "hover:bg-white/10"
                 }`}
               >
-                <span className="truncate">{chat.title}</span>
-                <div className="flex gap-2">
-                  <button 
-                    onClick={(e) => { 
-                      e.stopPropagation(); 
-                      const newTitle = prompt('Enter new title:', chat.title);
-                      if (newTitle) renameChat(chat.id, newTitle);
-                    }}
-                    className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <FaEdit className="text-sm" />
-                  </button>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); deleteChat(chat.id); }}
-                    className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <FaTrash className="text-sm text-red-400" />
-                  </button>
-                </div>
+                <FaPlus /> New Chat
               </button>
-            ))}
+            </div>
+            <div className="flex-1 overflow-y-auto px-4">
+              <div className="space-y-2">
+                {chats.map(chat => (
+                  <button
+                    key={chat.id}
+                    onClick={() => selectChat(chat.id)}
+                    className={`flex items-center justify-between w-full p-3 rounded-lg transition-all duration-200 group ${
+                      selectedChatId === chat.id 
+                        ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
+                        : "hover:bg-white/10"
+                    }`}
+                  >
+                    <span className="truncate">{chat.title}</span>
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={(e) => { 
+                          e.stopPropagation(); 
+                          const newTitle = prompt('Enter new title:', chat.title);
+                          if (newTitle) renameChat(chat.id, newTitle);
+                        }}
+                        className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <FaEdit className="text-sm" />
+                      </button>
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); deleteChat(chat.id); }}
+                        className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <FaTrash className="text-sm text-red-400" />
+                      </button>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="p-4 space-y-2 border-t border-white/10">
+              <button
+                onClick={() => setCurrentView("memories")} 
+                className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 w-full ${
+                  currentView === "memories" 
+                    ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
+                    : "hover:bg-white/10"
+                }`}
+              >
+                <FaHistory /> Memories
+              </button>
+              <button
+                onClick={() => setCurrentView("search")} 
+                className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 w-full ${
+                  currentView === "search" 
+                    ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
+                    : "hover:bg-white/10"
+                }`}
+              >
+                <FaSearch /> Semantic Search
+              </button>
+            </div>
           </div>
-          <button 
-            onClick={() => setCurrentView("memories")} 
-            className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 ${
-              currentView === "memories" 
-                ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
-                : "hover:bg-white/10"
-            }`}
-          >
-            <FaHistory /> Memories
-          </button>
-          <button 
-            onClick={() => setCurrentView("search")} 
-            className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 ${
-              currentView === "search" 
-                ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
-                : "hover:bg-white/10"
-            }`}
-          >
-            <FaSearch /> Semantic Search
-          </button>
         </aside>
 
         {/* Content Area */}
-        <main className="flex-1 p-8 overflow-y-auto z-10">
-          {/* Chat UI */}
-          {currentView === "chat" && selectedChat && (
-            <div className="flex flex-col h-full">
-              <ChatArea messages={messages} isTyping={isTyping} />
-              <ChatInput onSendMessage={sendMessage} chatMessage={chatMessage} setChatMessage={setChatMessage} />
-            </div>
-          )}
-
-          {/* Memories UI */}
-          {currentView === "memories" && (
-            <div>
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold">Your Memories</h2>
-                <button 
-                  onClick={() => {
-                    setShowMemoryModal(true);
-                    setEditingMemory(null);
-                  }}
-                  className="bg-gradient-to-r from-blue-600 to-purple-700 text-white px-4 py-2 rounded-lg font-medium shadow-lg hover:from-blue-500 hover:to-purple-600 transition-all duration-200"
-                >
-                  Add Memory
-                </button>
+        <main className="flex-1 relative">
+          <div className="absolute inset-0 overflow-y-auto">
+            {/* Chat UI */}
+            {currentView === "chat" && selectedChat && (
+              <div className="flex flex-col h-full">
+                <div className="flex-1 overflow-y-auto">
+                  <ChatArea messages={messages} isTyping={isTyping} />
+                </div>
+                <div className="sticky bottom-0 border-t border-white/10 bg-gray-900/95 backdrop-blur-sm">
+                  <ChatInput onSendMessage={sendMessage} chatMessage={chatMessage} setChatMessage={setChatMessage} />
+                </div>
               </div>
-              {memoriesLoading ? (
-                <div className="flex items-center justify-center h-64">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-                </div>
-              ) : (
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {memoriesData?.map((memory: Memory) => (
-                    <MemoryCard
-                      key={memory.id}
-                      memory={memory}
-                      onEdit={handleEditMemory}
-                      onDelete={handleDeleteMemory}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+            )}
 
-          {/* Semantic Search UI */}
-          {currentView === "search" && (
-            <div>
-              <h2 className="text-2xl font-bold mb-4">Semantic Search</h2>
-              <form onSubmit={(e) => { e.preventDefault(); handleSemanticSearch(); }} className="flex gap-2 mb-6">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Ask a question (e.g., What do I know about startups?)"
-                  className="flex-1 p-3 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200"
-                />
-                <button
-                  type="submit"
-                  disabled={searchMutation.status === 'pending'}
-                  className="bg-gradient-to-r from-blue-600 to-purple-700 text-white px-6 py-3 rounded-lg transition-all duration-200 font-medium shadow-lg disabled:opacity-50"
-                >
-                  {searchMutation.status === 'pending' ? (
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  ) : (
-                    'Search'
-                  )}
-                </button>
-              </form>
-              {aiAnswer && (
-                <div className="bg-white/10 rounded-lg p-4 border border-white/10 mb-4">
-                  <div className="font-semibold mb-2">AI Answer:</div>
-                  <div className="text-gray-200">{aiAnswer}</div>
+            {/* Memories UI */}
+            {currentView === "memories" && (
+              <div className="p-6">
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-2xl font-bold">Your Memories</h2>
+                  <button 
+                    onClick={() => {
+                      setShowMemoryModal(true);
+                      setEditingMemory(null);
+                    }}
+                    className="bg-gradient-to-r from-blue-600 to-purple-700 text-white px-4 py-2 rounded-lg font-medium shadow-lg hover:from-blue-500 hover:to-purple-600 transition-all duration-200"
+                  >
+                    Add Memory
+                  </button>
                 </div>
-              )}
-              {references.length > 0 && (
-                <div className="bg-white/10 rounded-lg p-4 border border-white/10 mb-4">
-                  <div className="font-semibold mb-2">References:</div>
-                  <ul className="list-disc ml-6 text-xs text-blue-200">
-                    {references.map((ref) => (
-                      <li key={ref.id}>{ref.title} - "{ref.content.substring(0, 50)}..."</li>
+                {memoriesLoading ? (
+                  <div className="flex items-center justify-center h-64">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {memoriesData?.map((memory: Memory) => (
+                      <MemoryCard
+                        key={memory.id}
+                        memory={memory}
+                        onEdit={handleEditMemory}
+                        onDelete={handleDeleteMemory}
+                      />
                     ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
+                  </div>
+                )}
+              </div>
+            )}
 
-          {/* Notifications UI */}
-          {currentView === "notifications" && (
-            <div>
-              <h2 className="text-2xl font-bold mb-4">Notifications</h2>
-              <div className="space-y-4">
-                <div className="bg-blue-600/20 border-l-4 border-blue-500 p-4 rounded-lg flex items-center gap-3">
-                  <FaBell className="text-blue-400" />
-                  <div>
-                    <div className="font-semibold">Memory added successfully!</div>
-                    <div className="text-xs text-gray-300">Just now</div>
+            {/* Semantic Search UI */}
+            {currentView === "search" && (
+              <div className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Semantic Search</h2>
+                <form onSubmit={(e) => { e.preventDefault(); handleSemanticSearch(); }} className="flex gap-2 mb-6">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Ask a question (e.g., What do I know about startups?)"
+                    className="flex-1 p-3 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200"
+                  />
+                  <button
+                    type="submit"
+                    disabled={searchMutation.status === 'pending'}
+                    className="bg-gradient-to-r from-blue-600 to-purple-700 text-white px-6 py-3 rounded-lg transition-all duration-200 font-medium shadow-lg disabled:opacity-50"
+                  >
+                    {searchMutation.status === 'pending' ? (
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    ) : (
+                      'Search'
+                    )}
+                  </button>
+                </form>
+                {aiAnswer && (
+                  <div className="bg-white/10 rounded-lg p-4 border border-white/10 mb-4">
+                    <div className="font-semibold mb-2">AI Answer:</div>
+                    <div className="text-gray-200">{aiAnswer}</div>
+                  </div>
+                )}
+                {references.length > 0 && (
+                  <div className="bg-white/10 rounded-lg p-4 border border-white/10 mb-4">
+                    <div className="font-semibold mb-2">References:</div>
+                    <ul className="list-disc ml-6 text-xs text-blue-200">
+                      {references.map((ref) => (
+                        <li key={ref.id}>{ref.title} - &quot;{ref.content.substring(0, 50)}...&quot;</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Notifications UI */}
+            {currentView === "notifications" && (
+              <div className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Notifications</h2>
+                  <div className="space-y-4">
+                  <div className="bg-blue-600/20 border-l-4 border-blue-500 p-4 rounded-lg flex items-center gap-3">
+                    <FaBell className="text-blue-400" />
+                          <div>
+                        <div className="font-semibold">Memory added successfully!</div>
+                        <div className="text-xs text-gray-300">Just now</div>
+                          </div>
+                    </div>
+                    <div className="bg-purple-600/20 border-l-4 border-purple-500 p-4 rounded-lg flex items-center gap-3">
+                      <FaBell className="text-purple-400" />
+                      <div>
+                        <div className="font-semibold">Reminder set for tomorrow.</div>
+                        <div className="text-xs text-gray-300">2 min ago</div>
+                      </div>
+                    </div>
+                  </div>
+              </div>
+            )}
+
+            {/* PDF Upload UI */}
+            {currentView === "upload" && (
+              <div className="p-6">
+                <div className="max-w-lg mx-auto bg-white/10 rounded-lg p-8 border border-white/10 shadow-lg">
+                  <h2 className="text-2xl font-bold mb-4">Upload PDF & Extract Memories</h2>
+                  <div className="border-2 border-dashed border-white/10 rounded-lg p-6 text-center">
+                    <input
+                      type="file"
+                      accept=".pdf"
+                      onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                      className="hidden"
+                      id="pdf-upload"
+                    />
+                    <label
+                      htmlFor="pdf-upload"
+                      className="cursor-pointer text-blue-400 hover:text-blue-300"
+                    >
+                      Choose PDF file or drag and drop
+                    </label>
+                  </div>
+                  <button
+                    onClick={() => selectedFile && handleFileUpload(selectedFile)}
+                    disabled={!selectedFile}
+                    className="mt-6 w-full bg-gradient-to-r from-blue-600 to-purple-700 text-white px-4 py-3 rounded-lg font-medium shadow-lg disabled:opacity-50"
+                  >
+                    Upload & Extract
+                  </button>
+                  <div className="mt-4 text-xs text-gray-400">
+                    Supported: PDF only. Extracted text will be chunked and added as memories.
                   </div>
                 </div>
-                <div className="bg-purple-600/20 border-l-4 border-purple-500 p-4 rounded-lg flex items-center gap-3">
-                  <FaBell className="text-purple-400" />
-                  <div>
-                    <div className="font-semibold">Reminder set for tomorrow.</div>
-                    <div className="text-xs text-gray-300">2 min ago</div>
+              </div>
+            )}
+
+            {/* Visualization UI */}
+            {currentView === "visualize" && (
+              <div className="p-6">
+                <div className="max-w-3xl mx-auto bg-white/10 rounded-lg p-8 border border-white/10 shadow-lg">
+                  <h2 className="text-2xl font-bold mb-4">Memory Clusters Visualization</h2>
+                  <div className="h-64 flex items-center justify-center bg-white/5 rounded-lg border border-white/10">
+                    <span className="text-gray-400">[Visualization of memory clusters will appear here]</span>
+                  </div>
+                  <div className="mt-4 text-xs text-gray-400">
+                    Visualize your memories by topic, time, or embedding clusters.
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* PDF Upload UI */}
-          {currentView === "upload" && (
-            <div className="max-w-lg mx-auto bg-white/10 rounded-lg p-8 border border-white/10 shadow-lg">
-              <h2 className="text-2xl font-bold mb-4">Upload PDF & Extract Memories</h2>
-              <div className="border-2 border-dashed border-white/10 rounded-lg p-6 text-center">
-                <input
-                  type="file"
-                  accept=".pdf"
-                  onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                  className="hidden"
-                  id="pdf-upload"
-                />
-                <label
-                  htmlFor="pdf-upload"
-                  className="cursor-pointer text-blue-400 hover:text-blue-300"
-                >
-                  Choose PDF file or drag and drop
-                </label>
-              </div>
-              <button
-                onClick={() => selectedFile && handleFileUpload(selectedFile)}
-                disabled={!selectedFile}
-                className="mt-6 w-full bg-gradient-to-r from-blue-600 to-purple-700 text-white px-4 py-3 rounded-lg font-medium shadow-lg disabled:opacity-50"
-              >
-                Upload & Extract
-              </button>
-              <div className="mt-4 text-xs text-gray-400">
-                Supported: PDF only. Extracted text will be chunked and added as memories.
-              </div>
-            </div>
-          )}
-
-          {/* Visualization UI */}
-          {currentView === "visualize" && (
-            <div className="max-w-3xl mx-auto bg-white/10 rounded-lg p-8 border border-white/10 shadow-lg">
-              <h2 className="text-2xl font-bold mb-4">Memory Clusters Visualization</h2>
-              <div className="h-64 flex items-center justify-center bg-white/5 rounded-lg border border-white/10">
-                <span className="text-gray-400">[Visualization of memory clusters will appear here]</span>
-              </div>
-              <div className="mt-4 text-xs text-gray-400">
-                Visualize your memories by topic, time, or embedding clusters.
-              </div>
-            </div>
-          )}
-
-          {/* Reminders UI */}
-          {currentView === "reminders" && (
-            <div className="max-w-lg mx-auto bg-white/10 rounded-lg p-8 border border-white/10 shadow-lg">
-              <h2 className="text-2xl font-bold mb-4">Reminders</h2>
-              <form onSubmit={handleAddReminder} className="space-y-4 mb-6">
-                <input
-                  type="text"
-                  value={newReminder.title}
-                  onChange={(e) => setNewReminder({ ...newReminder, title: e.target.value })}
-                  placeholder="Reminder title"
-                  className="w-full p-3 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200"
-                />
-                <textarea
-                  value={newReminder.details}
-                  onChange={(e) => setNewReminder({ ...newReminder, details: e.target.value })}
-                  placeholder="Reminder details"
-                  rows={2}
-                  className="w-full p-3 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200"
-                ></textarea>
-                <input
-                  type="datetime-local"
-                  value={newReminder.datetime}
-                  onChange={(e) => setNewReminder({ ...newReminder, datetime: e.target.value })}
-                  className="w-full p-3 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200"
-                />
-                <button
-                  type="submit"
-                  className="w-full bg-gradient-to-r from-blue-600 to-purple-700 text-white px-4 py-3 rounded-lg font-medium shadow-lg hover:from-blue-500 hover:to-purple-600 transition-all duration-200"
-                >
-                  Set Reminder
-                </button>
-              </form>
-              <div>
-                <h3 className="font-semibold mb-2">Upcoming Reminders</h3>
-                <div className="bg-white/5 rounded-lg p-3 text-sm text-gray-200 mb-2">
-                  {reminders.length === 0 ? "No reminders yet." : reminders.map(r => <div key={r.id}>{r.title} at {new Date(r.datetime).toLocaleString()}</div>)}
+            {/* Reminders UI */}
+            {currentView === "reminders" && (
+              <div className="p-6">
+                <div className="max-w-lg mx-auto bg-white/10 rounded-lg p-8 border border-white/10 shadow-lg">
+                  <h2 className="text-2xl font-bold mb-4">Reminders</h2>
+                  <form onSubmit={handleAddReminder} className="space-y-4 mb-6">
+                    <input
+                      type="text"
+                      value={newReminder.title}
+                      onChange={(e) => setNewReminder({ ...newReminder, title: e.target.value })}
+                      placeholder="Reminder title"
+                      className="w-full p-3 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200"
+                    />
+                    <textarea
+                      value={newReminder.details}
+                      onChange={(e) => setNewReminder({ ...newReminder, details: e.target.value })}
+                      placeholder="Reminder details"
+                      rows={2}
+                      className="w-full p-3 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200"
+                    ></textarea>
+                    <input
+                      type="datetime-local"
+                      value={newReminder.datetime}
+                      onChange={(e) => setNewReminder({ ...newReminder, datetime: e.target.value })}
+                      className="w-full p-3 rounded-lg bg-white/10 text-white placeholder-gray-400 border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full bg-gradient-to-r from-blue-600 to-purple-700 text-white px-4 py-3 rounded-lg font-medium shadow-lg hover:from-blue-500 hover:to-purple-600 transition-all duration-200"
+                    >
+                      Set Reminder
+                    </button>
+                  </form>
+                  <div>
+                    <h3 className="font-semibold mb-2">Upcoming Reminders</h3>
+                    <div className="bg-white/5 rounded-lg p-3 text-sm text-gray-200 mb-2">
+                      {reminders.length === 0 ? "No reminders yet." : reminders.map(r => <div key={r.id}>{r.title} at {new Date(r.datetime).toLocaleString()}</div>)}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </main>
       </div>
 
