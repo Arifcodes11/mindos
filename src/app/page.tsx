@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AuthSlider from "@/components/AuthSlider";
 import { AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 const MESSAGES = [
   "Your AI-powered memory assistant.",
@@ -12,6 +13,7 @@ const MESSAGES = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const [currentMessage, setCurrentMessage] = useState("");
   const [messageIndex, setMessageIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
@@ -42,8 +44,10 @@ export default function HomePage() {
   };
 
   const handleGuestLogin = () => {
-    // Implement guest login logic here
-    alert("Guest user trial initiated!");
+    // Set guest mode in localStorage
+    localStorage.setItem('isGuestMode', 'true');
+    // Navigate to dashboard
+    router.push('/dashboard');
   };
 
   return (
@@ -63,11 +67,13 @@ export default function HomePage() {
 
       <div className="relative z-10 flex flex-col items-center justify-center h-full text-center transition-all duration-500 pt-32">
         {/* Hero Section - Main Content */}
-        <div className="max-w-4xl mx-auto space-y-8">
-          <h1 className="text-8xl sm:text-9xl lg:text-[14rem] font-extrabold mb-4 leading-none">
-            <span className="flicker-glow bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400 drop-shadow-[10px_10px_0px_black] will-change-transform transform translate-z-0">MindOS</span>
+        <div className="max-w-4xl mx-auto space-y-8 flex flex-col items-center justify-center w-full">
+          <h1 className="text-8xl sm:text-9xl lg:text-[14rem] font-black mb-4 leading-none flex justify-center items-center tracking-tighter w-full">
+            <div className="inline-flex justify-center items-center bg-white/[0.02] backdrop-blur-sm rounded-3xl p-8 border border-white/20 shadow-xl mx-auto">
+              <span className="flicker-glow bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400 drop-shadow-[10px_10px_0px_black] will-change-transform transform translate-z-0 font-black tracking-tighter [font-family:'Space_Grotesk']">MindOS</span>
+            </div>
           </h1>
-          <p className="text-lg text-gray-400 h-6 mt-4">
+          <p className="text-lg text-gray-400 h-6 mt-16">
             {currentMessage}
           </p>
 
@@ -75,7 +81,7 @@ export default function HomePage() {
             onClick={() => {
               document.getElementById('features-section')?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="mt-8 px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-700 text-white font-semibold rounded-lg shadow-lg hover:from-blue-500 hover:to-purple-600 transition duration-300"
+            className="mt-16 px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-700 text-white font-semibold rounded-lg shadow-lg hover:from-blue-500 hover:to-purple-600 transition duration-300"
           >
             Features
           </button>
