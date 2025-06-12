@@ -1,23 +1,22 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import Sidebar, { Chat } from '@/components/Sidebar';
-import ChatArea, { Message } from '@/components/ChatArea';
+import ChatArea from '@/components/ChatArea';
 import ChatInput from '@/components/ChatInput';
 import { v4 as uuidv4 } from 'uuid';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { FaPlus, FaSearch, FaHistory, FaBell, FaUser, FaSignOutAlt, FaUpload, FaChartPie, FaRegClock, FaBars, FaTimes, FaEdit, FaTrash } from "react-icons/fa";
+import { FaBell, FaSignOutAlt, FaUpload, FaChartPie, FaRegClock, FaBars, FaTimes, FaCamera, FaUserCircle, FaEnvelope, FaCalendarAlt, FaCog, FaSun, FaMoon } from "react-icons/fa";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import MemoryModal from '@/components/MemoryModal';
 import MemoryCard from '@/components/MemoryCard';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 const DASHBOARD_STORAGE_KEY = 'chatgpt_dashboard_chats';
 
@@ -50,6 +49,21 @@ interface Reminder {
   details: string;
   datetime: string;
 }
+
+interface MemoryCluster {
+  id: string;
+  title: string;
+  memories: Memory[];
+  color: string;
+}
+
+const DEFAULT_AVATARS = [
+  '/avatars/avatar-1.svg',
+  '/avatars/avatar-2.svg',
+  '/avatars/avatar-3.svg',
+  '/avatars/avatar-4.svg',
+  '/avatars/avatar-5.svg',
+];
 
 // API Functions
 const fetchMemories = async () => {
@@ -96,49 +110,63 @@ const getInitialChats = (): ChatWithMessages[] => {
 };
 
 const Dashboard: React.FC = () => {
+  const router = useRouter();
   const [chats, setChats] = useState<ChatWithMessages[]>(getInitialChats());
   const [selectedChatId, setSelectedChatId] = useState<string | null>(chats[0]?.id || null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [currentView, setCurrentView] = useState<DashboardView>('chat');
-
-  // State for Memory Management
-  const [newMemory, setNewMemory] = useState<NewMemory>({
-    title: "",
-    content: "",
-    tags: []
-  });
-  const [showMemoryModal, setShowMemoryModal] = useState(false);
+  const [chatMessage, setChatMessage] = useState('');
+  
+  // Modal states
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showVisualizationModal, setShowVisualizationModal] = useState(false);
   const [showReminderModal, setShowReminderModal] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [memoryClusters, setMemoryClusters] = useState<any[]>([]);
-  const [reminders, setReminders] = useState<Reminder[]>([]);
-
-  // State for Semantic Search
+  const [showMemoryModal, setShowMemoryModal] = useState(false);
+  const [showDashboardSettings, setShowDashboardSettings] = useState(false);
+  
+  // Memory states
+  const [editingMemory, setEditingMemory] = useState<Memory | null>(null);
+  
+  // Reminder states
+  const [reminders] = useState<Reminder[]>([]);
+  const [newReminder, setNewReminder] = useState({ title: "", details: "", datetime: "" });
+  
+  // Search states
   const [searchQuery, setSearchQuery] = useState('');
   const [aiAnswer, setAiAnswer] = useState('');
   const [references, setReferences] = useState<Memory[]>([]);
+  
+  // File upload state
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-  // Dummy user data for profile (will be fetched from backend)
-  const [userProfile] = useState({
+  // User profile state
+  const [userProfile, setUserProfile] = useState({
     name: 'John Doe',
     email: 'john.doe@example.com',
     memberSince: 'January 2023',
+    avatar: DEFAULT_AVATARS[0],
+    role: 'Premium Member',
+    lastActive: '2 hours ago',
+    totalMemories: 156,
+    totalChats: 48,
+    storageUsed: '2.4 GB',
+    storageLimit: '10 GB',
+    settings: {
+      theme: 'dark' as 'dark' | 'light',
+      notifications: true,
+      emailNotifications: true,
+      autoSave: true,
+      language: 'en',
+      fontSize: 'medium'
+    }
   });
-
-  // Memory Management
-  const [editingMemory, setEditingMemory] = useState<Memory | null>(null);
 
   // Queries
   const { data: memoriesData, isLoading: memoriesLoading } = useQuery({
     queryKey: ['memories'],
     queryFn: fetchMemories,
-  });
-
-  const { data: chatHistory, isLoading: chatLoading } = useQuery({
-    queryKey: ['chatHistory'],
-    queryFn: fetchChatHistory,
   });
 
   // Mutations
@@ -151,7 +179,7 @@ const Dashboard: React.FC = () => {
       setReferences(data.references);
       toast.success('Search completed successfully');
     },
-    onError: (error) => {
+    onError: () => {
       toast.error('Search failed. Please try again.');
     },
   });
@@ -173,7 +201,7 @@ const Dashboard: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['memories'] });
       toast.success('Memory added successfully');
       setShowMemoryModal(false);
-      setNewMemory({ title: "", content: "", tags: [] });
+      setEditingMemory(null);
     },
     onError: () => {
       toast.error('Failed to add memory');
@@ -241,11 +269,11 @@ const Dashboard: React.FC = () => {
   };
 
   // New chat
-  const newChat = (title?: string) => {
+  const newChat = () => {
     const newId = uuidv4();
     const newChat: ChatWithMessages = {
       id: newId,
-      title: title || 'New Chat',
+      title: 'New Chat',
       messages: [
         { 
           id: uuidv4(), 
@@ -311,7 +339,7 @@ const Dashboard: React.FC = () => {
       
       const data = await response.json();
       const aiResponse: ChatMessage = { 
-          id: uuidv4(),
+        id: uuidv4(),
         sender: 'assistant', 
         content: data.reply,
         timestamp: new Date().toISOString()
@@ -323,7 +351,7 @@ const Dashboard: React.FC = () => {
             : chat
         )
       );
-        setMessages(prev => [...prev, aiResponse]);
+      setMessages(prev => [...prev, aiResponse]);
 
     } catch (error) {
       console.error('Error sending message:', error);
@@ -371,7 +399,7 @@ const Dashboard: React.FC = () => {
   // Backend Integration: Semantic Search Functions
   const handleSemanticSearch = async () => {
     if (!searchQuery.trim()) {
-      alert('Please enter a search query.');
+      toast.error('Please enter a search query.');
       return;
     }
     setAiAnswer('Searching...');
@@ -385,29 +413,9 @@ const Dashboard: React.FC = () => {
     // Example: fetchUserProfile();
   }, []);
 
-  const fetchUserProfile = async () => {
-    try {
-      // TODO: Replace with actual API call to GET /auth/session or /users/me
-      // const response = await fetch('/api/auth/session'); // Or a dedicated /api/users/me endpoint
-      // const data = await response.json();
-      // if (response.ok && data.user) {
-      //   setUserProfile(data.user);
-      // } else {
-      //   console.warn('Failed to fetch user profile or user not logged in.');
-      // }
-      console.log('Fetching user profile (simulated)...');
-      // Simulated fetch
-      // setUserProfile({ name: 'Simulated User', email: 'simulated@example.com', memberSince: 'Feb 2023' });
-    } catch (error) {
-      console.error('Error fetching user profile:', error);
-    }
-  };
-
   const handleLogout = () => {
-    // Implement your logout logic here
-    alert('Logging out...');
-    // Example: redirect to login page
-    // window.location.href = '/login';
+    toast.success('Logging out...');
+    router.push('/login');
   };
 
   // Add new functions for features
@@ -425,6 +433,7 @@ const Dashboard: React.FC = () => {
       setShowUploadModal(false);
       setSelectedFile(null);
     } catch (error) {
+      console.error('Upload error:', error);
       toast.error('Upload failed. Please try again.');
     }
   };
@@ -434,20 +443,13 @@ const Dashboard: React.FC = () => {
       const response = await fetch('/api/memories/visualize');
       if (!response.ok) throw new Error('Failed to fetch visualization data');
       const data = await response.json();
-      setMemoryClusters(data);
+      // Removed: const [memoryClusters, setMemoryClusters] = useState<MemoryCluster[]>([]);
       setShowVisualizationModal(true);
     } catch (error) {
+      console.error('Visualization error:', error);
       toast.error('Failed to load visualization');
     }
   };
-
-  // Add new state for features
-  const [showUploadModal, setShowUploadModal] = useState(false);
-  const [showVisualizationModal, setShowVisualizationModal] = useState(false);
-  const [newReminder, setNewReminder] = useState({ title: "", details: "", datetime: "" });
-
-  // Add missing state
-  const [chatMessage, setChatMessage] = useState('');
 
   // Reminders
   const handleAddReminder = async (e: React.FormEvent) => {
@@ -467,27 +469,74 @@ const Dashboard: React.FC = () => {
     }
   };
 
+  // Handle avatar change
+  const handleAvatarChange = (newAvatar: string) => {
+    setUserProfile(prev => ({
+      ...prev,
+      avatar: newAvatar
+    }));
+    toast.success('Avatar updated successfully');
+  };
+
+  // Handle settings change
+  type SettingValue = string | boolean;
+  const handleSettingsChange = (setting: string, value: SettingValue) => {
+    setUserProfile(prev => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        [setting]: value
+      }
+    }));
+    toast.success('Settings updated successfully');
+  };
+
+  // Handle theme toggle
+  const toggleTheme = () => {
+    const newTheme = userProfile.settings.theme === 'dark' ? 'light' : 'dark';
+    handleSettingsChange('theme', newTheme);
+    document.documentElement.classList.toggle('dark');
+  };
+
   return (
-    <div className="fixed inset-0 w-full h-full bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white font-spaceGrotesk">
+    <div className={`fixed inset-0 w-full h-full ${userProfile.settings.theme === 'dark' ? 'bg-gradient-to-br from-gray-900 via-black to-gray-900' : 'bg-gradient-to-br from-gray-100 via-white to-gray-100'} text-${userProfile.settings.theme === 'dark' ? 'white' : 'gray-900'} font-spaceGrotesk`}>
       {/* Animated background orb */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute left-1/2 top-1/3 w-[600px] h-[600px] bg-gradient-to-br from-blue-600 via-purple-700 to-pink-500 opacity-30 rounded-full blur-3xl animate-pulse -translate-x-1/2" />
+        <div className={`absolute left-1/2 top-1/3 w-[600px] h-[600px] bg-gradient-to-br from-blue-600 via-purple-700 to-pink-500 opacity-${userProfile.settings.theme === 'dark' ? '30' : '10'} rounded-full blur-3xl animate-pulse -translate-x-1/2`} />
       </div>
 
       {/* Top Bar */}
-      <div className="relative z-10 flex items-center justify-between px-6 py-4 bg-white/5 backdrop-blur-md border-b border-white/10">
+      <div className={`relative z-10 flex items-center justify-between px-6 py-4 ${userProfile.settings.theme === 'dark' ? 'bg-white/5' : 'bg-white/80'} backdrop-blur-md border-b ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
         <div className="flex items-center gap-4">
           <button 
             onClick={() => setSidebarOpen(!sidebarOpen)} 
-            className="md:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200"
+            className={`md:hidden p-2 rounded-lg ${userProfile.settings.theme === 'dark' ? 'bg-white/10 hover:bg-white/20' : 'bg-gray-100 hover:bg-gray-200'} transition-all duration-200`}
           >
             {sidebarOpen ? <FaTimes /> : <FaBars />}
           </button>
           <span className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-            Second Brain
+            MindOS
           </span>
         </div>
         <div className="flex items-center gap-4">
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            className={`p-2 rounded-lg ${userProfile.settings.theme === 'dark' ? 'bg-white/10 hover:bg-white/20' : 'bg-gray-100 hover:bg-gray-200'} transition-all duration-200`}
+            title={userProfile.settings.theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {userProfile.settings.theme === 'dark' ? <FaSun className="text-yellow-400" /> : <FaMoon className="text-gray-700" />}
+          </button>
+
+          {/* Dashboard Settings Button */}
+          <button
+            onClick={() => setShowDashboardSettings(true)}
+            className={`p-2 rounded-lg ${userProfile.settings.theme === 'dark' ? 'bg-white/10 hover:bg-white/20' : 'bg-gray-100 hover:bg-gray-200'} transition-all duration-200`}
+            title="Dashboard Settings"
+          >
+            <FaCog />
+          </button>
+
           <button 
             onClick={() => setCurrentView("upload")} 
             className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200" 
@@ -509,126 +558,158 @@ const Dashboard: React.FC = () => {
           >
             <FaRegClock />
           </button>
-        <button
+          <button
             onClick={() => setCurrentView("notifications")} 
             className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200" 
             title="Notifications"
           >
             <FaBell />
-        </button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-              <Avatar className="cursor-pointer">
-                <AvatarImage src="/placeholder-user.jpg" alt="User Avatar" />
-                <AvatarFallback className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                  {userProfile.email.charAt(0).toUpperCase()}
-                </AvatarFallback>
-            </Avatar>
-          </DropdownMenuTrigger>
-            <DropdownMenuContent className="bg-white/10 backdrop-blur-md border border-white/10 text-white rounded-lg p-2">
-              <DropdownMenuLabel className="px-2 py-1 text-sm font-semibold">
-                {userProfile.name}
-                <div className="text-xs text-gray-400">{userProfile.email}</div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-white/10" />
-            <DropdownMenuItem
-              onClick={handleLogout}
-                className="flex items-center gap-2 px-2 py-1 rounded-md cursor-pointer hover:bg-white/20 transition-colors"
-            >
-                <FaSignOutAlt className="text-red-400" /> Sign Out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-          <button 
-            onClick={handleLogout} 
-            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-200" 
-            title="Sign Out"
-          >
-            <FaSignOutAlt />
           </button>
-      </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div className="relative group">
+                <Avatar className={`cursor-pointer h-10 w-10 border-2 ${userProfile.settings.theme === 'dark' ? 'border-white/10 hover:border-white/20' : 'border-gray-200 hover:border-gray-300'} transition-all duration-200`}>
+                  <AvatarImage 
+                    src={userProfile.avatar} 
+                    alt={userProfile.name}
+                    className="object-cover"
+                  />
+                  <AvatarFallback className={`${userProfile.settings.theme === 'dark' ? 'bg-gradient-to-br from-blue-500 to-purple-600' : 'bg-gradient-to-br from-blue-400 to-purple-500'} text-white font-bold`}>
+                    {userProfile.name.split(' ').map(n => n[0]).join('')}
+                  </AvatarFallback>
+                </Avatar>
+                <div className={`absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${userProfile.settings.theme === 'dark' ? 'bg-black/50' : 'bg-gray-900/50'} rounded-full`}>
+                  <FaCamera className="text-white text-sm" />
+                </div>
+              </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className={`${userProfile.settings.theme === 'dark' ? 'bg-white/10' : 'bg-white'} backdrop-blur-md border ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'} text-${userProfile.settings.theme === 'dark' ? 'white' : 'gray-900'} rounded-lg p-2 w-80`}>
+              {/* Profile Header */}
+              <div className={`px-2 py-3 border-b ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
+                <div className="flex items-center gap-3">
+                  <Avatar className={`h-12 w-12 border-2 ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
+                    <AvatarImage src={userProfile.avatar} alt={userProfile.name} />
+                    <AvatarFallback className={`${userProfile.settings.theme === 'dark' ? 'bg-gradient-to-br from-blue-500 to-purple-600' : 'bg-gradient-to-br from-blue-400 to-purple-500'} text-white font-bold`}>
+                      {userProfile.name.split(' ').map(n => n[0]).join('')}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <div className={`font-semibold ${userProfile.settings.theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{userProfile.name}</div>
+                    <div className={`text-xs ${userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>{userProfile.role}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Profile Stats */}
+              <div className={`px-2 py-2 border-b ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className={`p-2 ${userProfile.settings.theme === 'dark' ? 'bg-white/5' : 'bg-gray-50'} rounded-lg`}>
+                    <div className={`text-sm font-semibold ${userProfile.settings.theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{userProfile.totalMemories}</div>
+                    <div className={`text-xs ${userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Memories</div>
+                  </div>
+                  <div className={`p-2 ${userProfile.settings.theme === 'dark' ? 'bg-white/5' : 'bg-gray-50'} rounded-lg`}>
+                    <div className={`text-sm font-semibold ${userProfile.settings.theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{userProfile.totalChats}</div>
+                    <div className={`text-xs ${userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Chats</div>
+                  </div>
+                  <div className={`p-2 ${userProfile.settings.theme === 'dark' ? 'bg-white/5' : 'bg-gray-50'} rounded-lg`}>
+                    <div className={`text-sm font-semibold ${userProfile.settings.theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{userProfile.storageUsed}</div>
+                    <div className={`text-xs ${userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Storage</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Profile Details */}
+              <div className="px-2 py-2 space-y-2">
+                <div className={`flex items-center gap-2 text-sm ${userProfile.settings.theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <FaEnvelope className={userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />
+                  <span>{userProfile.email}</span>
+                </div>
+                <div className={`flex items-center gap-2 text-sm ${userProfile.settings.theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <FaCalendarAlt className={userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />
+                  <span>Member since {userProfile.memberSince}</span>
+                </div>
+                <div className={`flex items-center gap-2 text-sm ${userProfile.settings.theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <FaUserCircle className={userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />
+                  <span>Last active {userProfile.lastActive}</span>
+                </div>
+              </div>
+
+              {/* Storage Progress */}
+              <div className={`px-2 py-2 border-t ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
+                <div className={`flex justify-between text-xs mb-1 ${userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <span>Storage Usage</span>
+                  <span>{userProfile.storageUsed} / {userProfile.storageLimit}</span>
+                </div>
+                <div className={`h-1.5 ${userProfile.settings.theme === 'dark' ? 'bg-white/10' : 'bg-gray-200'} rounded-full overflow-hidden`}>
+                  <div 
+                    className="h-full bg-gradient-to-r from-blue-500 to-purple-600 rounded-full"
+                    style={{ width: `${(parseFloat(userProfile.storageUsed) / parseFloat(userProfile.storageLimit)) * 100}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Avatar Selection */}
+              <div className={`px-2 py-2 border-t ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
+                <div className={`text-xs ${userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} mb-2`}>Choose Avatar</div>
+                <div className="grid grid-cols-5 gap-2">
+                  {DEFAULT_AVATARS.map((avatar, index) => (
+                    <button
+                      key={index}
+                      onClick={() => handleAvatarChange(avatar)}
+                      className={`w-8 h-8 rounded-full overflow-hidden border-2 transition-all duration-200 ${
+                        userProfile.avatar === avatar 
+                          ? 'border-blue-500 scale-110' 
+                          : userProfile.settings.theme === 'dark' 
+                            ? 'border-transparent hover:border-blue-500' 
+                            : 'border-transparent hover:border-blue-500'
+                      }`}
+                    >
+                      <Image 
+                        src={avatar} 
+                        alt={`Avatar ${index + 1}`} 
+                        width={32} 
+                        height={32} 
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className={`px-2 py-2 border-t ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'} space-y-1`}>
+                <button
+                  onClick={() => setShowDashboardSettings(true)}
+                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md ${userProfile.settings.theme === 'dark' ? 'hover:bg-white/20' : 'hover:bg-gray-100'} transition-colors text-sm`}
+                >
+                  <FaCog className={userProfile.settings.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} /> Settings
+                </button>
+                <button
+                  onClick={handleLogout}
+                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md ${userProfile.settings.theme === 'dark' ? 'hover:bg-white/20' : 'hover:bg-gray-100'} transition-colors text-sm text-red-400`}
+                >
+                  <FaSignOutAlt /> Sign Out
+                </button>
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       {/* Main Content */}
       <div className="flex h-[calc(100vh-72px)]">
         {/* Sidebar */}
-        <aside 
-          className={`z-20 bg-white/10 backdrop-blur-md border-r border-white/10 w-64 flex flex-col transition-transform duration-300 fixed md:relative ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-          }`}
-        >
-          <div className="flex flex-col h-full">
-            <div className="p-4">
-              <button
-                onClick={() => { newChat(); }}
-                className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 w-full ${
-                  currentView === "chat" && selectedChatId === null
-                    ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
-                    : "hover:bg-white/10"
-                }`}
-              >
-                <FaPlus /> New Chat
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-4">
-              <div className="space-y-2">
-                {chats.map(chat => (
-                  <button
-                    key={chat.id}
-                    onClick={() => selectChat(chat.id)}
-                    className={`flex items-center justify-between w-full p-3 rounded-lg transition-all duration-200 group ${
-                      selectedChatId === chat.id 
-                        ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
-                        : "hover:bg-white/10"
-                    }`}
-                  >
-                    <span className="truncate">{chat.title}</span>
-                    <div className="flex gap-2">
-                      <button 
-                        onClick={(e) => { 
-                          e.stopPropagation(); 
-                          const newTitle = prompt('Enter new title:', chat.title);
-                          if (newTitle) renameChat(chat.id, newTitle);
-                        }}
-                        className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <FaEdit className="text-sm" />
-                      </button>
-                      <button 
-                        onClick={(e) => { e.stopPropagation(); deleteChat(chat.id); }}
-                        className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <FaTrash className="text-sm text-red-400" />
-                      </button>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="p-4 space-y-2 border-t border-white/10">
-              <button
-                onClick={() => setCurrentView("memories")} 
-                className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 w-full ${
-                  currentView === "memories" 
-                    ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
-                    : "hover:bg-white/10"
-                }`}
-              >
-                <FaHistory /> Memories
-              </button>
-              <button
-                onClick={() => setCurrentView("search")} 
-                className={`flex items-center gap-2 p-3 rounded-lg transition-all duration-200 w-full ${
-                  currentView === "search" 
-                    ? "bg-gradient-to-r from-blue-600 to-purple-700 text-white" 
-                    : "hover:bg-white/10"
-                }`}
-              >
-                <FaSearch /> Semantic Search
-              </button>
-            </div>
-          </div>
-        </aside>
+        <Sidebar
+          chats={chats}
+          selectedChatId={selectedChatId}
+          onSelectChat={selectChat}
+          onNewChat={newChat}
+          onDeleteChat={deleteChat}
+          onRenameChat={renameChat}
+          currentView={currentView}
+          onViewChange={setCurrentView}
+          theme={userProfile.settings.theme}
+        />
 
         {/* Content Area */}
         <main className="flex-1 relative">
@@ -637,10 +718,19 @@ const Dashboard: React.FC = () => {
             {currentView === "chat" && selectedChat && (
               <div className="flex flex-col h-full">
                 <div className="flex-1 overflow-y-auto">
-                  <ChatArea messages={messages} isTyping={isTyping} />
+                  <ChatArea 
+                    messages={messages} 
+                    isTyping={isTyping} 
+                    theme={userProfile.settings.theme}
+                  />
                 </div>
-                <div className="sticky bottom-0 border-t border-white/10 bg-gray-900/95 backdrop-blur-sm">
-                  <ChatInput onSendMessage={sendMessage} chatMessage={chatMessage} setChatMessage={setChatMessage} />
+                <div className={`sticky bottom-0 border-t ${userProfile.settings.theme === 'dark' ? 'border-white/10 bg-gray-900/95' : 'border-gray-200 bg-white/95'} backdrop-blur-sm`}>
+                  <ChatInput 
+                    onSendMessage={sendMessage} 
+                    chatMessage={chatMessage} 
+                    setChatMessage={setChatMessage}
+                    theme={userProfile.settings.theme}
+                  />
                 </div>
               </div>
             )}
@@ -649,7 +739,7 @@ const Dashboard: React.FC = () => {
             {currentView === "memories" && (
               <div className="p-6">
                 <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-bold">Your Memories</h2>
+                  <h2 className={`text-2xl font-bold ${userProfile.settings.theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Your Memories</h2>
                   <button 
                     onClick={() => {
                       setShowMemoryModal(true);
@@ -672,6 +762,7 @@ const Dashboard: React.FC = () => {
                         memory={memory}
                         onEdit={handleEditMemory}
                         onDelete={handleDeleteMemory}
+                        theme={userProfile.settings.theme}
                       />
                     ))}
                   </div>
@@ -726,22 +817,22 @@ const Dashboard: React.FC = () => {
             {currentView === "notifications" && (
               <div className="p-6">
                 <h2 className="text-2xl font-bold mb-4">Notifications</h2>
-                  <div className="space-y-4">
+                <div className="space-y-4">
                   <div className="bg-blue-600/20 border-l-4 border-blue-500 p-4 rounded-lg flex items-center gap-3">
                     <FaBell className="text-blue-400" />
-                          <div>
-                        <div className="font-semibold">Memory added successfully!</div>
-                        <div className="text-xs text-gray-300">Just now</div>
-                          </div>
-                    </div>
-                    <div className="bg-purple-600/20 border-l-4 border-purple-500 p-4 rounded-lg flex items-center gap-3">
-                      <FaBell className="text-purple-400" />
-                      <div>
-                        <div className="font-semibold">Reminder set for tomorrow.</div>
-                        <div className="text-xs text-gray-300">2 min ago</div>
-                      </div>
+                    <div>
+                      <div className="font-semibold">Memory added successfully!</div>
+                      <div className="text-xs text-gray-300">Just now</div>
                     </div>
                   </div>
+                  <div className="bg-purple-600/20 border-l-4 border-purple-500 p-4 rounded-lg flex items-center gap-3">
+                    <FaBell className="text-purple-400" />
+                    <div>
+                      <div className="font-semibold">Reminder set for tomorrow.</div>
+                      <div className="text-xs text-gray-300">2 min ago</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -943,6 +1034,118 @@ const Dashboard: React.FC = () => {
                 Set Reminder
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Dashboard Settings Modal */}
+      {showDashboardSettings && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className={`${userProfile.settings.theme === 'dark' ? 'bg-white/[0.02]' : 'bg-white'} backdrop-blur-md p-6 rounded-lg shadow-lg w-full max-w-2xl border ${userProfile.settings.theme === 'dark' ? 'border-white/10' : 'border-gray-200'}`}>
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-bold">Dashboard Settings</h2>
+              <button
+                onClick={() => setShowDashboardSettings(false)}
+                className={`p-2 ${userProfile.settings.theme === 'dark' ? 'hover:bg-white/10' : 'hover:bg-gray-100'} rounded-lg transition-colors`}
+              >
+                <FaTimes />
+              </button>
+            </div>
+            
+            <div className="space-y-6">
+              {/* Layout Settings */}
+              <div className="space-y-2">
+                <h3 className="font-semibold">Layout</h3>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={sidebarOpen}
+                      onChange={(e) => setSidebarOpen(e.target.checked)}
+                      className={`rounded ${userProfile.settings.theme === 'dark' ? 'border-white/20 bg-white/10' : 'border-gray-300 bg-gray-100'}`}
+                    />
+                    <span>Show Sidebar by Default</span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Display Settings */}
+              <div className="space-y-2">
+                <h3 className="font-semibold">Display</h3>
+                <div className="space-y-2">
+                  <div className="space-y-1">
+                    <label className="text-sm text-gray-400">Chat Message Density</label>
+                    <select
+                      value={userProfile.settings.fontSize}
+                      onChange={(e) => handleSettingsChange('fontSize', e.target.value)}
+                      className={`w-full p-2 rounded-lg ${userProfile.settings.theme === 'dark' ? 'bg-white/10 border-white/10' : 'bg-gray-100 border-gray-200'} border focus:outline-none focus:ring-2 focus:ring-blue-500/50`}
+                    >
+                      <option value="compact">Compact</option>
+                      <option value="comfortable">Comfortable</option>
+                      <option value="spacious">Spacious</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-sm text-gray-400">Default View</label>
+                    <select
+                      value={currentView}
+                      onChange={(e) => setCurrentView(e.target.value as DashboardView)}
+                      className={`w-full p-2 rounded-lg ${userProfile.settings.theme === 'dark' ? 'bg-white/10 border-white/10' : 'bg-gray-100 border-gray-200'} border focus:outline-none focus:ring-2 focus:ring-blue-500/50`}
+                    >
+                      <option value="chat">Chat</option>
+                      <option value="memories">Memories</option>
+                      <option value="search">Search</option>
+                      <option value="notifications">Notifications</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Feature Settings */}
+              <div className="space-y-2">
+                <h3 className="font-semibold">Features</h3>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={userProfile.settings.autoSave}
+                      onChange={(e) => handleSettingsChange('autoSave', e.target.checked)}
+                      className={`rounded ${userProfile.settings.theme === 'dark' ? 'border-white/20 bg-white/10' : 'border-gray-300 bg-gray-100'}`}
+                    />
+                    <span>Auto-save Chat History</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={userProfile.settings.notifications}
+                      onChange={(e) => handleSettingsChange('notifications', e.target.checked)}
+                      className={`rounded ${userProfile.settings.theme === 'dark' ? 'border-white/20 bg-white/10' : 'border-gray-300 bg-gray-100'}`}
+                    />
+                    <span>Enable Desktop Notifications</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                onClick={() => setShowDashboardSettings(false)}
+                className={`px-4 py-2 rounded-lg ${userProfile.settings.theme === 'dark' ? 'bg-white/10 hover:bg-white/20' : 'bg-gray-100 hover:bg-gray-200'} transition-colors`}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  // TODO: Save dashboard settings to backend
+                  setShowDashboardSettings(false);
+                  toast.success('Dashboard settings saved successfully');
+                }}
+                className="px-4 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 transition-colors text-white"
+              >
+                Save Changes
+              </button>
+            </div>
           </div>
         </div>
       )}

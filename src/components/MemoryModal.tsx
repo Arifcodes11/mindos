@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -19,19 +21,19 @@ interface MemoryModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (memory: NewMemory) => void;
-  initialMemory?: NewMemory;
+  initialMemory?: Memory;
 }
 
 const MemoryModal: React.FC<MemoryModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
-  initialMemory = { title: '', content: '', tags: [] }
+  initialMemory
 }) => {
-  const [title, setTitle] = useState(initialMemory.title);
-  const [content, setContent] = useState(initialMemory.content);
+  const [title, setTitle] = useState(initialMemory?.title || '');
+  const [content, setContent] = useState(initialMemory?.content || '');
   const [tagInput, setTagInput] = useState('');
-  const [tags, setTags] = useState<string[]>(initialMemory.tags);
+  const [tags, setTags] = useState<string[]>(initialMemory?.tags || []);
 
   const handleAddTag = () => {
     if (tagInput.trim() && !tags.includes(tagInput.trim())) {
@@ -55,9 +57,9 @@ const MemoryModal: React.FC<MemoryModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] bg-white/[0.02] backdrop-blur-md border-white/10 text-white">
         <DialogHeader>
-          <DialogTitle>{initialMemory.title ? 'Edit Memory' : 'Add New Memory'}</DialogTitle>
+          <DialogTitle>{initialMemory ? 'Edit Memory' : 'Add New Memory'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -68,6 +70,7 @@ const MemoryModal: React.FC<MemoryModalProps> = ({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Enter a title for your memory"
               required
+              className="bg-white/10 border-white/10 text-white placeholder-gray-400"
             />
           </div>
           <div className="space-y-2">
@@ -79,6 +82,7 @@ const MemoryModal: React.FC<MemoryModalProps> = ({
               placeholder="Enter your memory content"
               required
               rows={4}
+              className="bg-white/10 border-white/10 text-white placeholder-gray-400"
             />
           </div>
           <div className="space-y-2">
@@ -95,8 +99,9 @@ const MemoryModal: React.FC<MemoryModalProps> = ({
                     handleAddTag();
                   }
                 }}
+                className="bg-white/10 border-white/10 text-white placeholder-gray-400"
               />
-              <Button type="button" onClick={handleAddTag}>
+              <Button type="button" onClick={handleAddTag} className="bg-white/10 hover:bg-white/20 text-white border-white/10">
                 Add
               </Button>
             </div>
@@ -104,13 +109,13 @@ const MemoryModal: React.FC<MemoryModalProps> = ({
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="bg-blue-100 text-blue-800 text-sm px-2 py-1 rounded-full flex items-center gap-1"
+                  className="bg-blue-600/30 text-blue-200 px-2 py-1 rounded-full text-sm flex items-center gap-1"
                 >
                   #{tag}
                   <button
                     type="button"
                     onClick={() => handleRemoveTag(tag)}
-                    className="text-blue-600 hover:text-blue-800"
+                    className="text-blue-200 hover:text-blue-100"
                   >
                     ×
                   </button>
@@ -119,10 +124,12 @@ const MemoryModal: React.FC<MemoryModalProps> = ({
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose} className="bg-white/10 hover:bg-white/20 text-white border-white/10">
               Cancel
             </Button>
-            <Button type="submit">Save Memory</Button>
+            <Button type="submit" className="bg-gradient-to-r from-blue-600 to-purple-700 hover:from-blue-500 hover:to-purple-600 text-white">
+              Save Memory
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

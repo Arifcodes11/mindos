@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 const MESSAGES = [
   "Your AI-powered memory assistant.",
   "Save your ideas and thoughts.",
-  "Search your second brain.",
+  "Search your mindOS.",
   "Talk to your knowledge.",
 ];
 
@@ -219,7 +219,7 @@ export default function HomePage() {
             Built with Cutting-Edge Technology
           </h2>
           <p className="text-lg text-gray-400 max-w-3xl mx-auto">
-            Leveraging a powerful and modern tech stack to bring your Second Brain to life.
+            Leveraging a powerful and modern tech stack to bring your MindOS to life.
           </p>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-8">
