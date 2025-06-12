@@ -50,12 +50,6 @@ interface Reminder {
   datetime: string;
 }
 
-interface MemoryCluster {
-  id: string;
-  title: string;
-  memories: Memory[];
-  color: string;
-}
 
 const DEFAULT_AVATARS = [
   '/avatars/avatar-1.svg',
@@ -72,11 +66,6 @@ const fetchMemories = async () => {
   return response.json();
 };
 
-const fetchChatHistory = async () => {
-  const response = await fetch('/api/chat/history');
-  if (!response.ok) throw new Error('Failed to fetch chat history');
-  return response.json();
-};
 
 const searchMemories = async (query: string) => {
   const response = await fetch('/api/ai/search', {
@@ -442,7 +431,6 @@ const Dashboard: React.FC = () => {
     try {
       const response = await fetch('/api/memories/visualize');
       if (!response.ok) throw new Error('Failed to fetch visualization data');
-      const data = await response.json();
       // Removed: const [memoryClusters, setMemoryClusters] = useState<MemoryCluster[]>([]);
       setShowVisualizationModal(true);
     } catch (error) {
