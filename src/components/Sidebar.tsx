@@ -62,22 +62,24 @@ const Sidebar: React.FC<SidebarProps> = ({
               >
                 <span className="truncate">{chat.title}</span>
                 <div className="flex gap-2">
-                  <button 
-                    onClick={(e) => { 
-                      e.stopPropagation(); 
-                      const newTitle = prompt('Enter new title:', chat.title);
-                      if (newTitle) onRenameChat(chat.id, newTitle);
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRenameChat(chat.id, 'New Title');
                     }}
-                    className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                   >
-                    <FaEdit className="text-sm" />
-                  </button>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); onDeleteChat(chat.id); }}
-                    className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
+                    <FaEdit className="text-gray-400" />
+                  </div>
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteChat(chat.id);
+                    }}
+                    className="p-1 rounded-full hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                   >
-                    <FaTrash className="text-sm text-red-400" />
-                  </button>
+                    <FaTrash className="text-gray-400" />
+                  </div>
                 </div>
               </button>
             ))}
