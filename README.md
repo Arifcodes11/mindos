@@ -1,7 +1,8 @@
 # MindOS — Your AI-Powered Second Brain
 
-**Live:** https://getmindos.vercel.app
+**Live demo:** [getmindos.vercel.app](https://getmindos.vercel.app)  
 **Built:** 2025  
+Individual academic project — built solo (2025)  
 **Demo account:** `demo@mindos.app` / `Demo@12345` — pre-loaded with a sample
 knowledge base, no sign-up needed.
 
@@ -19,7 +20,7 @@ self-contained TF-IDF embedding/retrieval pipeline (REST APIs, chunking,
 embeddings, top-k vector retrieval, RAG generation), and optional Gemini
 for fluent answers.
 
-<p align="center"><img src="docs/screenshot.jpg" alt="MindOS" width="720"></p>
+<p align="center"><img src="docs/screenshot.jpg" alt="MindOS — AI-powered second brain" width="720"></p>
 
 ## Features
 
@@ -181,3 +182,5 @@ npm run dev                  # http://localhost:3000
 ---
 
 Built by [Mohammed Arif](https://github.com/Arifcodes11).
+
+© 2025 Mohammed Arif. All rights reserved.
