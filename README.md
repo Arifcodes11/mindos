@@ -1,6 +1,7 @@
 # MindOS — Your AI-Powered Second Brain
 
-**Live:** https://mindos-navy.vercel.app
+**Live:** https://getmindos.vercel.app
+**Built:** 2025  
 **Demo account:** `demo@mindos.app` / `Demo@12345` — pre-loaded with a sample
 knowledge base, no sign-up needed.
 
@@ -17,6 +18,8 @@ card: a single Next.js app on Vercel Hobby with Neon Postgres, a
 self-contained TF-IDF embedding/retrieval pipeline (REST APIs, chunking,
 embeddings, top-k vector retrieval, RAG generation), and optional Gemini
 for fluent answers.
+
+<p align="center"><img src="docs/screenshot.jpg" alt="MindOS" width="720"></p>
 
 ## Features
 
@@ -158,7 +161,7 @@ npm run dev                  # http://localhost:3000
 3. Set `DATABASE_URL`, `AUTH_SECRET` (and optionally `GEMINI_API_KEY`).
 4. Deploy. First request creates tables and seeds the demo account, so
    `demo@mindos.app / Demo@12345` works immediately at
-   https://mindos-navy.vercel.app.
+   https://getmindos.vercel.app.
 
 ## Security notes
 
