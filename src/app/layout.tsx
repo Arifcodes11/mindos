@@ -1,35 +1,49 @@
-import type { Metadata } from 'next';
-import { Inter, Space_Grotesk } from 'next/font/google';
-import './globals.css';
-import { ThemeProvider } from 'next-themes';
-import { AuthProvider } from '@/context/AuthContext';
-import { Toaster } from 'react-hot-toast';
-import QueryProvider from '@/providers/QueryProvider';
+import type { Metadata } from "next";
+import { Fraunces, Outfit } from "next/font/google";
+import { Toaster } from "react-hot-toast";
+import "./globals.css";
 
-const inter = Inter({ subsets: ['latin'] });
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  weight: ["400", "500", "600", "700"],
+});
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  weight: ["400", "500", "600", "700"],
+});
 
 export const metadata: Metadata = {
-  title: 'MindOS - Your AI-Powered Memory Assistant',
-  description: 'An AI-powered memory assistant that helps you remember, organize, and retrieve information effortlessly.',
+  title: "MindOS — Your AI-Powered Second Brain",
+  description:
+    "Capture notes, ideas and documents as memories, then ask questions in natural language. MindOS retrieves from your own knowledge with cited answers. Free to try — demo account included.",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const themeScript = `
+try {
+  var t = localStorage.getItem('mindos-theme');
+  document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+} catch (e) { document.documentElement.dataset.theme = 'dark'; }
+`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} ${spaceGrotesk.variable}`}>
-        <QueryProvider>
-          <ThemeProvider attribute="class" defaultTheme="dark">
-            <AuthProvider>
-              {children}
-              <Toaster position="top-right" />
-            </AuthProvider>
-          </ThemeProvider>
-        </QueryProvider>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <body className={`${fraunces.variable} ${outfit.variable}`}>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {children}
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              background: "var(--surface)",
+              color: "var(--ink)",
+              border: "1px solid var(--line)",
+              borderRadius: "12px",
+            },
+          }}
+        />
       </body>
     </html>
   );

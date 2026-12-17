@@ -1,36 +1,179 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MindOS — Your AI-Powered Second Brain
 
-## Getting Started
+**Live:** https://mindos-second-brain.vercel.app
+**Demo account:** `demo@mindos.app` / `Demo@12345` — pre-loaded with a sample
+knowledge base, no sign-up needed.
 
-First, run the development server:
+MindOS is an AI-powered knowledge repository: capture notes, ideas, links and
+documents as **memories**, organise them with tags, pins and reminders, then
+ask questions in natural language and get answers **retrieved from your own
+knowledge, with citations**.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+It is the "Second Brain" major project from the Stack Lane **Placement 360**
+syllabus, rebuilt from scratch by [Mohammed Arif](https://github.com/Arifcodes11).
+The syllabus targets Azure + Mistral + Pinecone; this implementation keeps the
+same architecture — REST APIs, chunking, embeddings, top-k vector retrieval,
+RAG generation — but runs **entirely on free tiers with no credit card**:
+a single Next.js app on Vercel Hobby with Neon Postgres, a self-contained
+TF-IDF embedding/retrieval pipeline, and optional Gemini for fluent answers.
+
+## Features
+
+- **Overview** — greeting, vault stats, quick capture, tag cloud, upcoming
+  reminders, suggested questions.
+- **Library** — memory CRUD with pin/favourite, tag filters and live search;
+  notes, links and uploads in one place.
+- **Ask MindOS** — chat with your knowledge. Answers cite the source
+  memories with match scores and snippets.
+- **Capture** — quick notes, link capture (URL + your notes), and
+  `.txt`/`.md` file upload that is chunked and embedded instantly.
+- **Reminders** — due list with "due soon" highlighting.
+- **Insights** — memories by tag, capture rhythm by month, and a tag
+  co-occurrence graph showing how your ideas connect.
+- **Real auth** — email/password, bcrypt hashing, httpOnly JWT session
+  cookies; demo account auto-seeded on first database bootstrap.
+- **Light/dark themes** — deep aubergine ink or warm paper, your choice.
+
+## The RAG pipeline
+
+```mermaid
+flowchart LR
+    A[Memory saved] --> B[Chunk<br/>sentence-aware, ~600 chars, overlap]
+    B --> C[Embed<br/>TF-IDF sparse vectors]
+    C --> D[(Postgres<br/>memory_chunks)]
+    E[User question] --> F[Embed query]
+    F --> G[Retrieve top-k<br/>cosine similarity + title/tag boost]
+    D --> G
+    G --> H[Augment context<br/>best chunks per memory]
+    H --> I{GEMINI_API_KEY set?}
+    I -- yes --> J[Gemini answer<br/>with citations]
+    I -- no / error --> K[Extractive answer<br/>from retrieved chunks]
+    J --> L[Answer + citations]
+    K --> L
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Honest free-tier notes:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Embeddings are TF-IDF vectors computed in-process and stored as JSONB in
+  Postgres; retrieval is cosine similarity over the signed-in user's chunks
+  with IDF computed from their corpus. This is genuine vector retrieval, but
+  lexical rather than neural — it will not match synonyms the way a hosted
+  embedding model would.
+- The pipeline is deliberately shaped like the syllabus stack: swap
+  `embedTerms`/`retrieveChunks` in `src/lib/server/rag.ts` for Mistral
+  embeddings + Pinecone and nothing else changes.
+- Generation is extractive by default (works with **no AI key at all**);
+  set `GEMINI_API_KEY` (free tier) for fluent answers, with automatic
+  fallback to extractive on any error. When retrieval finds nothing, MindOS
+  says so and suggests what to capture — it never invents memories.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech stack
 
-## Learn More
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 15.5 (App Router) + React 19 + TypeScript |
+| UI | Tailwind CSS 4, Fraunces + Outfit, Lucide icons, light/dark themes |
+| Backend | Next.js API routes in the same app (same origin, no CORS) |
+| Database | Neon Postgres (free) via `@neondatabase/serverless`, raw SQL |
+| Auth | bcryptjs + `jose` JWT in an httpOnly, SameSite=Lax cookie |
+| AI / RAG | Chunking + TF-IDF embeddings + cosine top-k retrieval; optional Gemini |
+| Hosting | Vercel Hobby (free, no card) |
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+Browser ──► Next.js app (Vercel)
+              ├─ /            landing (constellation hero, RAG explainer, demo)
+              ├─ /login /signup
+              ├─ /dashboard   Overview · Library · Ask · Capture · Reminders · Insights
+              └─ API routes
+                   ├─ /api/auth/*            signup · login · logout · me
+                   ├─ /api/memories          CRUD (pin, source type/url)
+                   ├─ /api/chat              RAG chat + citations
+                   ├─ /api/ai/search         RAG search + citations
+                   ├─ /api/upload            .txt/.md → chunked memory
+                   ├─ /api/reminders         CRUD
+                   ├─ /api/insights          tag/month/co-occurrence stats
+                   ├─ /api/memories/visualize  alias of /api/insights
+                   └─ /api/health
+                        │
+                        ▼
+              Neon Postgres — users · memories · memory_chunks · reminders
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Tables bootstrap with idempotent `CREATE TABLE IF NOT EXISTS` on first
+request (no migrations to run); the demo user, 9 sample memories (chunked +
+embedded) and 2 reminders seed exactly once. Without `DATABASE_URL` an
+in-memory store is used for local development — data resets on restart, so
+production must set `DATABASE_URL`.
 
-## Deploy on Vercel
+## API reference
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+All endpoints except auth and health require the session cookie and only ever
+return the signed-in user's data. Inputs are validated with zod.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Method | Route | Body / notes | Response |
+| --- | --- | --- | --- |
+| POST | `/api/auth/signup` | `{ name, email, password }` | `201 { user }` + cookie |
+| POST | `/api/auth/login` | `{ email, password }` | `{ user }` + cookie |
+| POST | `/api/auth/logout` | — | `{ ok: true }` |
+| GET | `/api/auth/me` | — | `{ user }` or `401` |
+| GET | `/api/memories` | pinned first, newest first | `Memory[]` |
+| POST | `/api/memories` | `{ title, content, tags[], pinned?, sourceType?, sourceUrl? }` | `201 Memory + chunks` |
+| PUT | `/api/memories/[id]` | partial update (incl. `pinned`) | `Memory` |
+| DELETE | `/api/memories/[id]` | — | `{ ok: true }` |
+| POST | `/api/chat` | `{ message, history? }` | `{ reply, citations[], references[], source, retrievedChunks }` |
+| POST | `/api/ai/search` | `{ query }` | `{ answer, citations[], references[], source, retrievedChunks }` |
+| POST | `/api/upload` | multipart `file` (.txt/.md, ≤512 KB) | `201 { ok, memory, chunks }` |
+| GET/POST | `/api/reminders` | `{ title, details, datetime }` | `Reminder[]` / `201 Reminder` |
+| DELETE | `/api/reminders/[id]` | — | `{ ok: true }` |
+| GET | `/api/insights` | — | `{ total, tags[], byMonth[], cooccurrence[], recent[], … }` |
+| GET | `/api/health` | — | `{ ok, database, ai, time }` |
+
+`source` is `"gemini"` when Gemini answered, otherwise `"retrieval"`.
+
+## Local setup
+
+```bash
+npm install
+cp .env.example .env.local   # optional locally — in-memory mode works without it
+npm run dev                  # http://localhost:3000
+```
+
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | In production | Neon Postgres **pooled** connection string |
+| `AUTH_SECRET` | With `DATABASE_URL` | Signs session JWTs (`openssl rand -base64 32`) |
+| `GEMINI_API_KEY` | Optional | Fluent Gemini answers (free tier) |
+| `GEMINI_MODEL` | Optional | Overrides default `gemini-2.0-flash` |
+
+## Deploy for free (Vercel + Neon, no card)
+
+1. **Neon** — create a free project at [neon.tech](https://neon.tech); copy
+   the **pooled** connection string.
+2. **Vercel** — import this repo (Hobby plan), framework preset Next.js.
+3. Set `DATABASE_URL`, `AUTH_SECRET` (and optionally `GEMINI_API_KEY`).
+4. Deploy. First request creates tables and seeds the demo account, so
+   `demo@mindos.app / Demo@12345` works immediately at
+   https://mindos-second-brain.vercel.app.
+
+## Security notes
+
+- Bcrypt password hashing; signed JWT sessions in httpOnly cookies
+  (`Secure` in production, `SameSite=Lax`).
+- Every query is scoped by the session user's id, chunks included.
+- Zod validation everywhere; uploads restricted to small plain-text files,
+  binary content rejected. No secrets in code — see `.env.example`.
+
+## Roadmap
+
+- PDF text extraction for uploads
+- Hosted neural embeddings + vector DB (Mistral/Pinecone-ready seams exist)
+- Shared/public memory collections
+- Email/push reminder delivery
+
+---
+
+Built by Mohammed Arif · Suggested repo name: `mindos`
