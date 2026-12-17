@@ -9,13 +9,14 @@ documents as **memories**, organise them with tags, pins and reminders, then
 ask questions in natural language and get answers **retrieved from your own
 knowledge, with citations**.
 
-It is the "Second Brain" major project from the Stack Lane **Placement 360**
-syllabus, rebuilt from scratch by [Mohammed Arif](https://github.com/Arifcodes11).
-The syllabus targets Azure + Mistral + Pinecone; this implementation keeps the
-same architecture — REST APIs, chunking, embeddings, top-k vector retrieval,
-RAG generation — but runs **entirely on free tiers with no credit card**:
-a single Next.js app on Vercel Hobby with Neon Postgres, a self-contained
-TF-IDF embedding/retrieval pipeline, and optional Gemini for fluent answers.
+Built by [Mohammed Arif](https://github.com/Arifcodes11). Originally deployed
+on Microsoft Azure; moved to Vercel + Neon free tiers because Azure's free
+subscription is time-limited (popular services free for 12 months, then
+pay-as-you-go) — this setup stays live long-term at no cost, with no credit
+card: a single Next.js app on Vercel Hobby with Neon Postgres, a
+self-contained TF-IDF embedding/retrieval pipeline (REST APIs, chunking,
+embeddings, top-k vector retrieval, RAG generation), and optional Gemini
+for fluent answers.
 
 ## Features
 
@@ -59,7 +60,7 @@ Honest free-tier notes:
   with IDF computed from their corpus. This is genuine vector retrieval, but
   lexical rather than neural — it will not match synonyms the way a hosted
   embedding model would.
-- The pipeline is deliberately shaped like the syllabus stack: swap
+- The pipeline has clean provider seams: swap
   `embedTerms`/`retrieveChunks` in `src/lib/server/rag.ts` for Mistral
   embeddings + Pinecone and nothing else changes.
 - Generation is extractive by default (works with **no AI key at all**);
@@ -176,4 +177,4 @@ npm run dev                  # http://localhost:3000
 
 ---
 
-Built by Mohammed Arif · Suggested repo name: `mindos`
+Built by [Mohammed Arif](https://github.com/Arifcodes11).
