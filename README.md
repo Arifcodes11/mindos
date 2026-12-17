@@ -1,6 +1,6 @@
 # MindOS — Your AI-Powered Second Brain
 
-**Live:** https://mindos-second-brain.vercel.app
+**Live:** https://mindos-navy.vercel.app
 **Demo account:** `demo@mindos.app` / `Demo@12345` — pre-loaded with a sample
 knowledge base, no sign-up needed.
 
@@ -157,7 +157,7 @@ npm run dev                  # http://localhost:3000
 3. Set `DATABASE_URL`, `AUTH_SECRET` (and optionally `GEMINI_API_KEY`).
 4. Deploy. First request creates tables and seeds the demo account, so
    `demo@mindos.app / Demo@12345` works immediately at
-   https://mindos-second-brain.vercel.app.
+   https://mindos-navy.vercel.app.
 
 ## Security notes
 
