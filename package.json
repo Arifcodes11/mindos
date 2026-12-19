@@ -30,7 +30,7 @@
     "eslint": "^9",
     "eslint-config-next": "^15.5.31",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^7"
   },
   "description": "MindOS \u2014 an AI-powered second brain with a self-contained RAG pipeline. Next.js + Neon Postgres, free tiers only.",
   "engines": {
