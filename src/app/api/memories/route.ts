@@ -19,7 +19,14 @@ const createSchema = z.object({
   tags: tagsSchema,
   pinned: z.boolean().optional(),
   sourceType: z.enum(["note", "link", "upload"]).optional(),
-  sourceUrl: z.string().trim().url("Please enter a valid URL.").max(2000).nullable().optional(),
+  sourceUrl: z
+      .string()
+      .trim()
+      .url("Please enter a valid URL.")
+      .max(2000)
+      .refine((v) => /^https?:\/\//i.test(v), "Only http(s) links are allowed.")
+      .nullable()
+      .optional(),
 });
 
 export async function GET() {

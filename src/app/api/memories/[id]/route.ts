@@ -17,7 +17,14 @@ const updateSchema = z
       .optional(),
     pinned: z.boolean().optional(),
     sourceType: z.enum(["note", "link", "upload"]).optional(),
-    sourceUrl: z.string().trim().url("Please enter a valid URL.").max(2000).nullable().optional(),
+    sourceUrl: z
+      .string()
+      .trim()
+      .url("Please enter a valid URL.")
+      .max(2000)
+      .refine((v) => /^https?:\/\//i.test(v), "Only http(s) links are allowed.")
+      .nullable()
+      .optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: "Nothing to update." });
 

@@ -8,7 +8,12 @@ const SESSION_DAYS = 7;
 
 function secretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
-  if (secret) return new TextEncoder().encode(secret);
+  if (secret) {
+    if (secret.length < 32) {
+      throw new Error("AUTH_SECRET must be at least 32 characters");
+    }
+    return new TextEncoder().encode(secret);
+  }
   if (process.env.DATABASE_URL) {
     // A real deployment must not sign sessions with a known fallback secret.
     throw new Error("AUTH_SECRET environment variable is required when DATABASE_URL is set");
@@ -53,7 +58,9 @@ export async function getSessionUser(): Promise<PublicUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secretKey());
+    const { payload } = await jwtVerify(token, secretKey(), {
+      algorithms: ["HS256"],
+    });
     if (!payload.sub) return null;
     const user = await getStore().findUserById(payload.sub);
     return user ? toPublicUser(user) : null;

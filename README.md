@@ -164,13 +164,25 @@ npm run dev                  # http://localhost:3000
    `demo@mindos.app / Demo@12345` works immediately at
    https://getmindos.vercel.app.
 
-## Security notes
+## Security
 
-- Bcrypt password hashing; signed JWT sessions in httpOnly cookies
-  (`Secure` in production, `SameSite=Lax`).
-- Every query is scoped by the session user's id, chunks included.
-- Zod validation everywhere; uploads restricted to small plain-text files,
-  binary content rejected. No secrets in code — see `.env.example`.
+- Passwords hashed with bcrypt (cost 12); sessions are HS256 JWTs
+  (7-day expiry) in httpOnly cookies (`Secure` in production,
+  `SameSite=Lax`). `AUTH_SECRET` (32+ chars) is required with a database —
+  there is no fallback secret in production.
+- Every query is scoped by the session user's id, chunks included, so
+  memories, reminders and search results never cross accounts.
+- Rate limits (in-memory, per instance): login 10/15 min per IP+email,
+  signup 5/hour per IP, chat/AI search 30/min per user, uploads 20/hour
+  per user. Login compares against a dummy hash for unknown emails so
+  timing does not reveal whether an account exists.
+- Zod validation with length caps on every input; uploads restricted to
+  small (512 KB) plain-text files with binary content rejected; saved
+  links must be http(s) and are never fetched server-side.
+- Security headers on every response: Content-Security-Policy,
+  `X-Frame-Options: DENY`, `nosniff`, strict referrer policy,
+  restrictive Permissions-Policy, and HSTS in production.
+- No secrets in code — see `.env.example`. Parameterized SQL throughout.
 
 ## Roadmap
 
@@ -178,6 +190,19 @@ npm run dev                  # http://localhost:3000
 - Hosted neural embeddings + vector DB (Mistral/Pinecone-ready seams exist)
 - Shared/public memory collections
 - Email/push reminder delivery
+
+## Development & project structure
+
+Single full-stack Next.js app — frontend and backend live in this one repository, separated internally (see Architecture).
+
+| Document | Contents |
+| --- | --- |
+| [docs/PRINCIPLES.md](docs/PRINCIPLES.md) | Development principles (SOLID, DRY, KISS, YAGNI, 12-Factor, secure by design) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Frontend/backend separation and repository layout |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Local setup, scripts and verification checklist |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Hosting, environment and rollback |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
+
 
 ---
 

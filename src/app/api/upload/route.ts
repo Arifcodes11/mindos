@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getStore, toPublicMemory } from "@/lib/server/store";
 import { chunkText } from "@/lib/server/rag";
 import { badRequest, getSessionUser, serverError, unauthorized } from "@/lib/server/auth";
+import { rateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +14,8 @@ export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser();
     if (!user) return unauthorized();
+    const limited = rateLimit(`upload:${user.id}`, 20, 60 * 60 * 1000);
+    if (limited) return limited;
 
     const formData = await req.formData().catch(() => null);
     const file = formData?.get("file");

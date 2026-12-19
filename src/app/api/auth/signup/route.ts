@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { getStore, toPublicUser } from "@/lib/server/store";
 import { badRequest, createSessionToken, serverError, setSessionCookie } from "@/lib/server/auth";
+import { clientIp, rateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,8 +19,10 @@ export async function POST(req: NextRequest) {
     const parsed = schema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? "Invalid input.");
     const { name, email, password } = parsed.data;
+    const limited = rateLimit(`signup:${clientIp(req)}`, 5, 60 * 60 * 1000);
+    if (limited) return limited;
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, 12);
     const user = await getStore().createUser(name, email, passwordHash);
     if (!user) {
       return NextResponse.json(

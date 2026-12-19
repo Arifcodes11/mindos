@@ -40,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# editor / OS / local env (additive)
+Thumbs.db
+*.log
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
